@@ -1,0 +1,52 @@
+[
+ {
+  "label": "init",
+  "sent": "",
+  "got": "\r\nMicroPython v1.29.0-6.gc763859f35 on 2026-08-25; JS with Emscripten\r\nType \"help()\" for more information.\r\n>>> "
+ },
+ {
+  "label": "ctrl-c x2",
+  "sent": "\r\u0003\u0003",
+  "got": "\r\n>>> \r\n>>> \r\n>>> "
+ },
+ {
+  "label": "ctrl-a",
+  "sent": "\r\u0001",
+  "got": "\r\n>>> \r\nraw REPL; CTRL-B to exit\r\n>"
+ },
+ {
+  "label": "exec ok",
+  "sent": "print('hello')\nprint(1+1)\u0004",
+  "got": "OKhello\n2\n\u0004\u0004>"
+ },
+ {
+  "label": "exec stderr",
+  "sent": "print('before')\nraise OSError(19)\u0004",
+  "got": "OKbefore\n\u0004Traceback (most recent call last):\r\n  File \"<stdin>\", line 2, in <module>\r\nOSError: [Errno 19] ENODEV\r\n\u0004>"
+ },
+ {
+  "label": "exec syntax",
+  "sent": "x = (1,\u0004",
+  "got": "OK\u0004Traceback (most recent call last):\r\n  File \"<stdin>\", line 2\r\nSyntaxError: invalid syntax\r\n\u0004>"
+ },
+ {
+  "label": "exec name",
+  "sent": "print(nope)\u0004",
+  "got": "OK\u0004Traceback (most recent call last):\r\n  File \"<stdin>\", line 1, in <module>\r\nNameError: name 'nope' isn't defined\r\n\u0004>"
+ },
+ {
+  "label": "exec b64",
+  "sent": "import binascii\nprint(binascii.a2b_base64(b'wrDOqQ=='))\u0004",
+  "got": "OKb'\\xc2\\xb0\\xce\\xa9'\n\u0004\u0004>"
+ },
+ {
+  "label": "ctrl-b",
+  "sent": "\u0002",
+  "got": "\r\nMicroPython v1.29.0-6.gc763859f35 on 2026-08-25; JS with Emscripten\r\nType \"help()\" for more information.\r\n>>> "
+ },
+ {
+  "label": "ctrl-a again",
+  "sent": "\u0001",
+  "got": "\r\nraw REPL; CTRL-B to exit\r\n>"
+ }
+]

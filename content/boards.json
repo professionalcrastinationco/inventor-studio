@@ -1,0 +1,194 @@
+[
+ {
+  "id": "esp32",
+  "name": "ESP32 (original)",
+  "chip": "ESP32",
+  "board": "ESP32 DevKit V1 (30 pins), like the one in the ELEGOO kit",
+  "firmware": "ESP32_GENERIC",
+  "flashOffset": "0x1000",
+  "detect": {
+   "esptool": "ESP32",
+   "uname": "ESP32"
+  },
+  "footnote": "D13 on the board = Pin(13) in the code.",
+  "placementNote": null,
+  "pinCheatSheet": [
+   {
+    "group": "Use freely",
+    "pins": "D4, D13, D14, D18, D19, D21, D22, D23, D25, D26, D27, D32, D33",
+    "notes": "In or out",
+    "tone": "ok"
+   },
+   {
+    "group": "Input only",
+    "pins": "D34, D35, VP, VN",
+    "notes": "Knobs and sensors. No Pin.PULL_UP.",
+    "tone": "ok"
+   },
+   {
+    "group": "Power",
+    "pins": "3V3 (3.3 volts), VIN (5 volts), GND",
+    "notes": "VIN gets its 5 volts from USB",
+    "tone": "power"
+   },
+   {
+    "group": "Be careful",
+    "pins": "D2, D5, D12, D15",
+    "notes": "Busy at startup: fine for LEDs and the distance sensor’s Trig",
+    "tone": "care"
+   },
+   {
+    "group": "Hands off",
+    "pins": "TX0, RX0",
+    "notes": "The USB chat line",
+    "tone": "off"
+   }
+  ],
+  "fiveVoltPin": "VIN (5 volts)",
+  "default": true
+ },
+ {
+  "id": "esp32s3",
+  "name": "ESP32-S3",
+  "chip": "ESP32-S3",
+  "board": "An ESP32-S3 board, e.g. ESP32-S3-DevKitC-1",
+  "firmware": "ESP32_GENERIC_S3",
+  "flashOffset": "0x0",
+  "detect": {
+   "esptool": "ESP32-S3",
+   "uname": "ESP32S3"
+  },
+  "footnote": "GPIO 13 = Pin(13) in the code. Your board may print it as 13, IO13, G13 or GPIO13.",
+  "placementNote": "Your board may be a different size. The rule is the same: every pin in a short 5-hole row, none in a long rail.",
+  "pinCheatSheet": [
+   {
+    "group": "Use freely",
+    "pins": "GPIO 4–18, 21, 38–42, 47",
+    "notes": "In or out",
+    "tone": "ok"
+   },
+   {
+    "group": "Analog",
+    "pins": "GPIO 1–10",
+    "notes": "Knobs and sensors read numbers here",
+    "tone": "ok"
+   },
+   {
+    "group": "Power",
+    "pins": "3V3 (3.3 volts), 5V (5 volts), GND",
+    "notes": "5V comes from USB",
+    "tone": "power"
+   },
+   {
+    "group": "Be careful",
+    "pins": "GPIO 0, 3, 45, 46",
+    "notes": "Used while the board starts up",
+    "tone": "care"
+   },
+   {
+    "group": "Hands off",
+    "pins": "GPIO 19, 20 and 26–37",
+    "notes": "USB and the memory chips",
+    "tone": "off"
+   }
+  ],
+  "fiveVoltPin": "5V (5 volts)",
+  "default": false
+ },
+ {
+  "id": "esp32c3",
+  "name": "ESP32-C3",
+  "chip": "ESP32-C3",
+  "board": "An ESP32-C3 board, e.g. ESP32-C3-DevKitM-1 or a C3 SuperMini",
+  "firmware": "ESP32_GENERIC_C3",
+  "flashOffset": "0x0",
+  "detect": {
+   "esptool": "ESP32-C3",
+   "uname": "ESP32C3"
+  },
+  "footnote": "GPIO 3 = Pin(3) in the code. Your board may print it as 3, IO3, G3 or GPIO3.",
+  "placementNote": "C3 boards are often tiny and may fit on one breadboard. The rule is the same: every pin in a short 5-hole row, none in a long rail.",
+  "pinCheatSheet": [
+   {
+    "group": "Use freely",
+    "pins": "GPIO 0, 1, 3, 4, 5, 6, 7, 10",
+    "notes": "In or out",
+    "tone": "ok"
+   },
+   {
+    "group": "Analog",
+    "pins": "GPIO 0–4",
+    "notes": "Knobs and sensors read numbers here",
+    "tone": "ok"
+   },
+   {
+    "group": "Power",
+    "pins": "3V3 (3.3 volts), 5V (5 volts), GND",
+    "notes": "5V comes from USB",
+    "tone": "power"
+   },
+   {
+    "group": "Be careful",
+    "pins": "GPIO 2, 8, 9",
+    "notes": "Used while the board starts up. Many boards have their own LED on 8.",
+    "tone": "care"
+   },
+   {
+    "group": "Hands off",
+    "pins": "GPIO 18–21 and 11–17",
+    "notes": "USB, the chat line and the memory chip",
+    "tone": "off"
+   }
+  ],
+  "fiveVoltPin": "5V (5 volts)",
+  "default": false
+ },
+ {
+  "id": "esp32c6",
+  "name": "ESP32-C6",
+  "chip": "ESP32-C6",
+  "board": "An ESP32-C6 board, e.g. ESP32-C6-DevKitC-1",
+  "firmware": "ESP32_GENERIC_C6",
+  "flashOffset": "0x0",
+  "detect": {
+   "esptool": "ESP32-C6",
+   "uname": "ESP32C6"
+  },
+  "footnote": "GPIO 18 = Pin(18) in the code. Your board may print it as 18, IO18, G18 or GPIO18.",
+  "placementNote": "Your board may be a different size. The rule is the same: every pin in a short 5-hole row, none in a long rail.",
+  "pinCheatSheet": [
+   {
+    "group": "Use freely",
+    "pins": "GPIO 0–3, 6, 7, 10, 11, 18–23",
+    "notes": "In or out",
+    "tone": "ok"
+   },
+   {
+    "group": "Analog",
+    "pins": "GPIO 0–6",
+    "notes": "Knobs and sensors read numbers here",
+    "tone": "ok"
+   },
+   {
+    "group": "Power",
+    "pins": "3V3 (3.3 volts), 5V (5 volts), GND",
+    "notes": "5V comes from USB",
+    "tone": "power"
+   },
+   {
+    "group": "Be careful",
+    "pins": "GPIO 4, 5, 8, 9, 15",
+    "notes": "Used while the board starts up. Many boards have their own LED on 8.",
+    "tone": "care"
+   },
+   {
+    "group": "Hands off",
+    "pins": "GPIO 12, 13, 16, 17",
+    "notes": "USB and the chat line",
+    "tone": "off"
+   }
+  ],
+  "fiveVoltPin": "5V (5 volts)",
+  "default": false
+ }
+]

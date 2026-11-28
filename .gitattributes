@@ -1,0 +1,12 @@
+# Keep project code byte for byte on every checkout (the board gets exactly these bytes,
+# and the README lists their sha256). A Windows checkout with autocrlf would add CRs.
+*.py text eol=lf
+*.svg text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+
+*.bin binary
+*.png binary
+*.webp binary
+*.ico binary
+*.woff2 binary

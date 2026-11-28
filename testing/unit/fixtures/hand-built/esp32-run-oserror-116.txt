@@ -1,0 +1,10 @@
+MPY: soft reboot
+Press remote buttons!
+Code: 0xc
+Traceback (most recent call last):
+  File "main.py", line 30, in <module>
+  File "ir_rx/__init__.py", line 52, in _decode
+OSError: [Errno 116] ETIMEDOUT
+MicroPython v1.29.0 on 2026-08-24; Generic ESP32 module with ESP32
+Type "help()" for more information.
+>>> 

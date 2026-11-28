@@ -1,0 +1,1443 @@
+[
+ {
+  "number": 1,
+  "id": "m01",
+  "slug": "01-hello-blink",
+  "title": "Hello, Blink!",
+  "level": 1,
+  "team": false,
+  "goal": "Make an LED blink: the “Hello, world!” of electronics. This is your first program running on the ESP32.",
+  "parts": [
+   "ESP32 + USB-C cable",
+   "Red LED",
+   "220 Ω resistor",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "Long LED leg = +. The LED’s rim is flat on the − side.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/01-hello-blink.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 3",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Red LED",
+      "leg": "+ leg (the long one)",
+      "resistor": "220 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "Red LED",
+      "leg": "− leg (the short one)"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/01-hello-blink.py",
+  "whatShouldHappen": "The LED blinks once a second, and the Output box says “Hello from my ESP32!”",
+  "whyItWorks": "The pin flips between 3.3 volts (on) and 0 volts (off). The resistor keeps the LED from getting too much electricity.",
+  "levelUps": [
+   {
+    "title": "Double speed",
+    "difficulty": "Easy",
+    "how": "Change both **time.sleep(0.5)** to **time.sleep(0.25)**",
+    "needs": null
+   },
+   {
+    "title": "SOS in Morse code",
+    "difficulty": "Challenge",
+    "how": "Under **while True:** add **for t in [0.15]*3 + [0.6]*3 + [0.15]*3:** then put 4 more spaces in front of the 4 lines below it, and change each **0.5** to **t**.",
+    "needs": null
+   },
+   {
+    "title": "Blink your initials",
+    "difficulty": "Medium",
+    "how": "Morse code! Use **time.sleep(0.15)** for a dot and **time.sleep(0.6)** for a dash. Copy the 4 lines in the loop once for each dot or dash.",
+    "needs": null
+   }
+  ],
+  "didntWork": "LED dark? Flip it: long leg toward the resistor. No “Hello”? Click **Upload** again.",
+  "helpers": [],
+  "pins": {
+   "classic 2": null,
+   "classic 13": 3
+  }
+ },
+ {
+  "number": 2,
+  "id": "m02",
+  "slug": "02-traffic-light",
+  "title": "Traffic Light",
+  "level": 1,
+  "team": true,
+  "goal": "Build a real crosswalk. The light stays green until someone presses the WALK button.",
+  "parts": [
+   "Red, yellow and green LEDs",
+   "2 × 220 Ω and 1 × 100 Ω resistors",
+   "Push button",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "Use two diagonal corners of each button.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/02-traffic-light.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 3",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Red",
+      "leg": "+ leg (the long one)",
+      "resistor": "220 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 4",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "Yellow",
+      "leg": "+ leg (the long one)",
+      "resistor": "220 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 5",
+    "color": "#0F766E",
+    "to": [
+     {
+      "part": "Green",
+      "leg": "+ leg (the long one)",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "GPIO 6",
+    "color": "#F472B6",
+    "to": [
+     {
+      "part": "Walk button",
+      "leg": "one leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "Red",
+      "leg": "− leg (the short one)"
+     },
+     {
+      "part": "Yellow",
+      "leg": "− leg (the short one)"
+     },
+     {
+      "part": "Green",
+      "leg": "− leg (the short one)"
+     },
+     {
+      "part": "Walk button",
+      "leg": "the leg on the opposite corner"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/02-traffic-light.py",
+  "whatShouldHappen": "Green stays on until you press the button. Then yellow for 2 seconds, red for 5, and back to green.",
+  "whyItWorks": "**Pin.PULL_UP** keeps the pin at 1. Pressing the button connects it to GND, so it reads 0.",
+  "levelUps": [
+   {
+    "title": "Blinking green",
+    "difficulty": "Medium",
+    "how": "Replace **time.sleep(1)** with **for i in range(3):** and, 4 more spaces in, **green.off()**, **time.sleep(0.3)**, **green.on()**, **time.sleep(0.3)**",
+    "needs": null
+   },
+   {
+    "title": "Team-up: toy car town",
+    "difficulty": "Play",
+    "how": "Your sister drives toy cars while you run the light. Who follows the rules?",
+    "needs": null
+   },
+   {
+    "title": "Walk sound",
+    "difficulty": "Challenge",
+    "how": "Buzzer + to GPIO 7, − to GND. Add **buzzer = Pin(7, Pin.OUT)** near the top. Put **buzzer.on()** before **time.sleep(5)** and **buzzer.off()** after it, same spaces in.",
+    "needs": "Active buzzer"
+   }
+  ],
+  "didntWork": "Light never changes? Turn the button a quarter turn, or use two diagonal corners.",
+  "helpers": [],
+  "pins": {
+   "classic 13": 3,
+   "classic 14": 4,
+   "classic 25": 7,
+   "classic 26": 6,
+   "classic 27": 5
+  }
+ },
+ {
+  "number": 3,
+  "id": "m05",
+  "slug": "03-birthday-song-machine",
+  "title": "Birthday Song Machine",
+  "level": 1,
+  "team": true,
+  "goal": "Press a button and your ESP32 plays “Happy Birthday” on a buzzer, using real music math.",
+  "parts": [
+   "Passive buzzer (green board underneath)",
+   "Push button",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "The buzzer’s longer leg is +.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/03-birthday-song-machine.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 7",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Passive buzzer",
+      "leg": "+ leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 10",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "Button",
+      "leg": "one leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "Passive buzzer",
+      "leg": "− leg"
+     },
+     {
+      "part": "Button",
+      "leg": "the leg on the opposite corner"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/03-birthday-song-machine.py",
+  "whatShouldHappen": "Press the button and the buzzer plays “Happy Birthday.”",
+  "whyItWorks": "Each note is a frequency: G vibrates 392 times a second. High G (784) is exactly double. Doubling a frequency jumps one octave!",
+  "levelUps": [
+   {
+    "title": "Tempo",
+    "difficulty": "Easy",
+    "how": "In **beat * 125**, try **80** (fast) or **200** (slow).",
+    "needs": null
+   },
+   {
+    "title": "Team-up: Twinkle Twinkle",
+    "difficulty": "Medium",
+    "how": "Change melody to **[G4, G4, D5, D5, E5, E5, D5]** and beats to **[4, 4, 4, 4, 4, 4, 8]**",
+    "needs": null
+   },
+   {
+    "title": "Pocket piano",
+    "difficulty": "Challenge",
+    "how": "Wire a button to GPIO 1 and GND. Add **key = Pin(1, Pin.IN, Pin.PULL_UP)** near the top. Under **while True:**, 4 spaces in, add **if key.value() == 0: play(C5, 100)**",
+    "needs": "1 more button"
+   }
+  ],
+  "didntWork": "Clicks instead of music? That’s the active buzzer. Use the passive one (green board underneath).",
+  "helpers": [],
+  "pins": {
+   "classic 25": 7,
+   "classic 32": 10,
+   "classic 33": 1
+  }
+ },
+ {
+  "number": 4,
+  "id": "m06",
+  "slug": "04-automatic-night-light",
+  "title": "Automatic Night Light",
+  "level": 1,
+  "team": false,
+  "goal": "Build a light that turns itself on when the room gets dark, just like a street lamp.",
+  "parts": [
+   "Light sensor",
+   "10 kΩ resistor",
+   "White LED",
+   "100 Ω resistor",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "The light sensor and the 10 kΩ resistor share one row. That row goes to GPIO 0.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/04-automatic-night-light.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "3V3 (3.3 volts)",
+    "color": "#DC2626",
+    "to": [
+     {
+      "part": "Light sensor",
+      "leg": "one leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 0",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Light sensor",
+      "leg": "other leg",
+      "resistor": null
+     },
+     {
+      "part": "10 kΩ (10k)",
+      "leg": "one end",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 3",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "White LED",
+      "leg": "+ leg (the long one)",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "10 kΩ (10k)",
+      "leg": "other end"
+     },
+     {
+      "part": "White LED",
+      "leg": "− leg (the short one)"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/04-automatic-night-light.py",
+  "whatShouldHappen": "Cover the sensor with your hand and the LED turns on. Uncover it and the LED turns off.",
+  "whyItWorks": "Light sensors are usually made of cadmium sulfide, which lets more electricity through when light hits it. The numbers wobble a little: real sensors are noisy.",
+  "levelUps": [
+   {
+    "title": "Live graph",
+    "difficulty": "Easy",
+    "how": "Click **Show Graph** in Inventor Studio. Wave your hand over the sensor.",
+    "needs": null
+   },
+   {
+    "title": "Smooth dimmer",
+    "difficulty": "Medium",
+    "how": "Add **, PWM** after **ADC** in line 2. Change **Pin(3, Pin.OUT)** to **PWM(Pin(3))**. Replace the whole **if … else** with **led.duty_u16(65535 - light * 16)**",
+    "needs": null
+   },
+   {
+    "title": "Science test",
+    "difficulty": "Easy",
+    "how": "Write down the number for your hand, the room, a window and a flashlight. Which is highest?",
+    "needs": null
+   }
+  ],
+  "didntWork": "Always on or always off? Write down the Output box number covered and uncovered, then set **dark_level** halfway between.",
+  "helpers": [],
+  "pins": {
+   "classic 13": 3,
+   "classic 34": 0
+  }
+ },
+ {
+  "number": 5,
+  "id": "m03",
+  "slug": "05-rainbow-mood-light",
+  "title": "Rainbow Mood Light",
+  "level": 2,
+  "team": true,
+  "goal": "Turn a knob to slide through every color of the rainbow. An RGB LED is really three tiny LEDs (red, green, blue) in one.",
+  "parts": [
+   "RGB LED (4 legs)",
+   "1 × 220 Ω and 2 × 100 Ω resistors",
+   "Knob (potentiometer)",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "The longest RGB leg is − (common). Left to right: red, −, green, blue.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/05-rainbow-mood-light.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 7",
+    "color": "#F472B6",
+    "to": [
+     {
+      "part": "RGB LED",
+      "leg": "R leg",
+      "resistor": "220 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 6",
+    "color": "#16A34A",
+    "to": [
+     {
+      "part": "RGB LED",
+      "leg": "G leg",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 5",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "RGB LED",
+      "leg": "B leg",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "3V3 (3.3 volts)",
+    "color": "#DC2626",
+    "to": [
+     {
+      "part": "Knob",
+      "leg": "left leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 4,
+    "from": "GPIO 0",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Knob",
+      "leg": "middle leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "RGB LED",
+      "leg": "− leg (the longest)"
+     },
+     {
+      "part": "Knob",
+      "leg": "right leg"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/05-rainbow-mood-light.py",
+  "whatShouldHappen": "Turning the knob slides the color: red → green → blue → red.",
+  "whyItWorks": "The knob gives a number from 0 to 4095 (2 multiplied by itself 12 times = 4,096 steps). PWM dims each color by blinking it super fast.",
+  "levelUps": [
+   {
+    "title": "Dimmer",
+    "difficulty": "Easy",
+    "how": "In set_color(), change all three **257** to **64**.",
+    "needs": null
+   },
+   {
+    "title": "Auto-rainbow",
+    "difficulty": "Medium",
+    "how": "Add **t = 0** above **while True:**. Change **knob.read()** to **t**. Add **t = (t + 10) % 4096** as the last line, 4 spaces in.",
+    "needs": null
+   },
+   {
+    "title": "Team-up: color match",
+    "difficulty": "Play",
+    "how": "Your sister picks a color. Can you match it with the knob?",
+    "needs": null
+   }
+  ],
+  "didntWork": "Stays dark? Your LED may be common-anode: move the longest leg to 3V3 and use **(255 - r)**, **(255 - g)** and **(255 - b)** in set_color().",
+  "helpers": [],
+  "pins": {
+   "classic 25": 7,
+   "classic 26": 6,
+   "classic 27": 5,
+   "classic 34": 0
+  }
+ },
+ {
+  "number": 6,
+  "id": "m04",
+  "slug": "06-reaction-race",
+  "title": "Reaction Race",
+  "level": 2,
+  "team": true,
+  "goal": "A 2-player reflex game. Wait for the light and the beep, then hit your button first. Press too early and you lose!",
+  "parts": [
+   "White, blue and green LEDs",
+   "3 × 100 Ω resistors",
+   "2 push buttons",
+   "Active buzzer (sealed bottom)",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "The active buzzer is a bit quiet on 3.3 volts. That’s normal.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/06-reaction-race.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 3",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "GO",
+      "leg": "+ leg (the long one)",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 4",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "Player 1",
+      "leg": "+ leg (the long one)",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 5",
+    "color": "#16A34A",
+    "to": [
+     {
+      "part": "Player 2",
+      "leg": "+ leg (the long one)",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "GPIO 10",
+    "color": "#0F766E",
+    "to": [
+     {
+      "part": "P1 button",
+      "leg": "one leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 4,
+    "from": "GPIO 1",
+    "color": "#F472B6",
+    "to": [
+     {
+      "part": "P2 button",
+      "leg": "one leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 5,
+    "from": "GPIO 7",
+    "color": "#1E293B",
+    "to": [
+     {
+      "part": "Buzzer",
+      "leg": "+ leg (the long one)",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "GO",
+      "leg": "− leg (the short one)"
+     },
+     {
+      "part": "Player 1",
+      "leg": "− leg (the short one)"
+     },
+     {
+      "part": "Player 2",
+      "leg": "− leg (the short one)"
+     },
+     {
+      "part": "P1 button",
+      "leg": "the leg on the opposite corner"
+     },
+     {
+      "part": "P2 button",
+      "leg": "the leg on the opposite corner"
+     },
+     {
+      "part": "Buzzer",
+      "leg": "− leg"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/06-reaction-race.py",
+  "whatShouldHappen": "After a secret wait, GO lights up and beeps. The winner’s light turns on and the Output box shows the time.",
+  "whyItWorks": "**time.ticks_ms()** counts milliseconds since the board started. Most people react in about 200–300 ms.",
+  "levelUps": [
+   {
+    "title": "Scoreboard",
+    "difficulty": "Medium",
+    "how": "Add **wins = [0, 0, 0]** above **while True:**. Under **print(\"Player\", winner, \"wins!\")** add **wins[winner] += 1** and **print(\"Score:\", wins[1], \"to\", wins[2])**",
+    "needs": null
+   },
+   {
+    "title": "Sad buzz",
+    "difficulty": "Medium",
+    "how": "Under **print(\"Too soon!\")** add **buzzer.on()**, **time.sleep(1)** and **buzzer.off()**, same spaces in.",
+    "needs": null
+   },
+   {
+    "title": "Team-up: fair fight",
+    "difficulty": "Play",
+    "how": "Give your sister a head start: use your other hand and look at the ceiling until the beep!",
+    "needs": null
+   }
+  ],
+  "didntWork": "GO never lights? Someone is holding a button. Silent? Use the sealed-bottom (active) buzzer.",
+  "helpers": [],
+  "pins": {
+   "classic 13": 3,
+   "classic 14": 4,
+   "classic 25": 7,
+   "classic 27": 5,
+   "classic 32": 10,
+   "classic 33": 1
+  }
+ },
+ {
+  "number": 7,
+  "id": "m07",
+  "slug": "07-pocket-weather-station",
+  "title": "Pocket Weather Station",
+  "level": 2,
+  "team": true,
+  "goal": "Measure temperature and humidity, and show them on your own tiny screen.",
+  "parts": [
+   "Temp & humidity sensor (DHT11)",
+   "OLED screen",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "Both 3V3 wires go to your red 3V3 (3.3 volts) rail.",
+    "warning": false
+   },
+   {
+    "text": "Check the labels on YOUR modules: pin order can differ.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/07-pocket-weather-station.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 6",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Temp & humidity",
+      "leg": "S pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "3V3 (3.3 volts)",
+    "color": "#DC2626",
+    "to": [
+     {
+      "part": "Temp & humidity",
+      "leg": "+ pin",
+      "resistor": null
+     },
+     {
+      "part": "OLED screen",
+      "leg": "VCC pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 5",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "OLED screen",
+      "leg": "SCL pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "GPIO 4",
+    "color": "#0F766E",
+    "to": [
+     {
+      "part": "OLED screen",
+      "leg": "SDA pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "Temp & humidity",
+      "leg": "− pin"
+     },
+     {
+      "part": "OLED screen",
+      "leg": "GND pin"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/07-pocket-weather-station.py",
+  "whatShouldHappen": "The screen shows temperature and humidity, updating every 2 seconds. Breathe on the sensor and watch humidity jump!",
+  "whyItWorks": "The screen uses I2C: just two wires (SDA = data, SCL = clock) carry every pixel.",
+  "levelUps": [
+   {
+    "title": "Celsius",
+    "difficulty": "Easy",
+    "how": "Change **sensor.temperature() * 9 / 5 + 32** to just **sensor.temperature()**, and **F\"** to **C\"**.",
+    "needs": null
+   },
+   {
+    "title": "Hottest so far",
+    "difficulty": "Medium",
+    "how": "Add **hi = -99** above **while True:**. Under the **humid =** line add **hi = max(hi, temp_f)** and **print(\"Hottest:\", hi)**, same spaces in.",
+    "needs": null
+   },
+   {
+    "title": "Team-up: humidity contest",
+    "difficulty": "Play",
+    "how": "Who can push the humidity higher, you or your sister? (Breathe, don’t spit!)",
+    "needs": null
+   }
+  ],
+  "didntWork": "Red error saying the screen is missing? Check SDA → GPIO 4 and SCL → GPIO 5, or add **, addr=0x3D** after **i2c**. Screen says “Sensor?” Check DHT11 S → GPIO 6.",
+  "helpers": [
+   "ssd1306"
+  ],
+  "pins": {
+   "classic 4": 6,
+   "classic 21": 4,
+   "classic 22": 5
+  }
+ },
+ {
+  "number": 8,
+  "id": "m08",
+  "slug": "08-bat-sonar-parking-sensor",
+  "title": "Bat Sonar Parking Sensor",
+  "level": 2,
+  "team": false,
+  "goal": "Measure distance with sound, like a bat. The closer something gets, the faster it beeps.",
+  "parts": [
+   "Distance sensor (ultrasonic)",
+   "1 kΩ and 2 kΩ resistors",
+   "Active buzzer",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "Don’t skip the 1 kΩ + 2 kΩ pair. It protects the ESP32 from the sensor’s 5 volts.",
+    "warning": true
+   }
+  ],
+  "map": "boards/esp32c3/maps/08-bat-sonar-parking-sensor.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "5V (5 volts)",
+    "color": "#7F1D1D",
+    "to": [
+     {
+      "part": "Distance sensor",
+      "leg": "VCC pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 3",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "Distance sensor",
+      "leg": "Trig pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 4",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Distance sensor",
+      "leg": "Echo pin",
+      "resistor": "1 kΩ resistor"
+     },
+     {
+      "part": "2 kΩ (2k)",
+      "leg": "one end",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "GPIO 7",
+    "color": "#0F766E",
+    "to": [
+     {
+      "part": "Buzzer",
+      "leg": "+ leg (the long one)",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "Distance sensor",
+      "leg": "GND pin"
+     },
+     {
+      "part": "2 kΩ (2k)",
+      "leg": "other end"
+     },
+     {
+      "part": "Buzzer",
+      "leg": "− leg"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/08-bat-sonar-parking-sensor.py",
+  "whatShouldHappen": "Move your hand toward the sensor. Under 50 cm it beeps, and the closer you get, the faster it beeps.",
+  "whyItWorks": "Sound travels 343 meters per second. The ping goes there AND back, so the code divides by 2.",
+  "levelUps": [
+   {
+    "title": "Inches",
+    "difficulty": "Easy",
+    "how": "Under **print(round(cm), \"cm\")** add **print(round(cm / 2.54), \"in\")**, same spaces in.",
+    "needs": null
+   },
+   {
+    "title": "Longer range",
+    "difficulty": "Easy",
+    "how": "Change **if cm < 50:** to **if cm < 100:** so it starts beeping farther away.",
+    "needs": null
+   },
+   {
+    "title": "Tape-measure test",
+    "difficulty": "Easy",
+    "how": "Compare the Output box number with a tape measure. How close is it?",
+    "needs": null
+   }
+  ],
+  "didntWork": "Always 999 cm? Check Trig → GPIO 3 and Echo → 1 kΩ → GPIO 4. Aim at something flat and hard.",
+  "helpers": [],
+  "pins": {
+   "classic 5": 3,
+   "classic 18": 4,
+   "classic 25": 7
+  }
+ },
+ {
+  "number": 9,
+  "id": "m09",
+  "slug": "09-joystick-robot-arm",
+  "title": "Joystick Robot Arm",
+  "level": 2,
+  "team": true,
+  "goal": "Steer a servo motor with a joystick. Tape on a paper arm and you’ve built a robot that points and waves.",
+  "parts": [
+   "Servo motor (SG90)",
+   "Joystick",
+   "Female-male wires",
+   "Paper, tape and markers"
+  ],
+  "buildTips": [
+   {
+    "text": "Joystick +5V → the 3V3 rail (yes, really). Servo red → 5V (5 volts), never the 3V3 rail.",
+    "warning": true
+   },
+   {
+    "text": "Servo: brown = GND, orange = signal.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/09-joystick-robot-arm.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "3V3 (3.3 volts)",
+    "color": "#DC2626",
+    "to": [
+     {
+      "part": "Joystick",
+      "leg": "+5V pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 0",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Joystick",
+      "leg": "VRx pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 10",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "Joystick",
+      "leg": "SW pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "5V (5 volts)",
+    "color": "#7F1D1D",
+    "to": [
+     {
+      "part": "Servo",
+      "leg": "red wire",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 4,
+    "from": "GPIO 3",
+    "color": "#0F766E",
+    "to": [
+     {
+      "part": "Servo",
+      "leg": "orange wire",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "Joystick",
+      "leg": "GND pin"
+     },
+     {
+      "part": "Servo",
+      "leg": "brown wire"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/09-joystick-robot-arm.py",
+  "whatShouldHappen": "Push the stick left and right and the arm follows. Click the stick down and it waves.",
+  "whyItWorks": "A servo hides a motor, gears and a position sensor inside, so it can hold any angle from 0° to 180°.",
+  "levelUps": [
+   {
+    "title": "Push to wave",
+    "difficulty": "Medium",
+    "how": "Wire the joystick’s VRy to GPIO 1. Add **joy_y = ADC(Pin(1))** and **joy_y.atten(ADC.ATTN_11DB)** near the top. In the loop add **if joy_y.read() < 500: wave()**",
+    "needs": "1 female-male wire"
+   },
+   {
+    "title": "Robot dance",
+    "difficulty": "Medium",
+    "how": "In wave(), replace everything under **def wave():** with **for a in [0, 90, 180, 45, 135]:** and, 4 more spaces in, **move(a)** and **time.sleep_ms(400)**",
+    "needs": null
+   },
+   {
+    "title": "Team-up: arm builder",
+    "difficulty": "Play",
+    "how": "Your sister builds the arm (flag, claw, dragon head!) and you program its moves.",
+    "needs": null
+   }
+  ],
+  "didntWork": "Board restarts when the arm moves? Don’t hold the arm, and try another USB port.",
+  "helpers": [],
+  "pins": {
+   "classic 13": 3,
+   "classic 32": 10,
+   "classic 34": 0,
+   "classic 35": 1
+  }
+ },
+ {
+  "number": 10,
+  "id": "m10",
+  "slug": "10-room-guard-alarm",
+  "title": "Room Guard Alarm",
+  "level": 2,
+  "team": true,
+  "goal": "A motion alarm that flashes and beeps when someone walks by. Press the button to switch it on or off.",
+  "parts": [
+   "Motion sensor (PIR)",
+   "Active buzzer",
+   "Red LED + 220 Ω resistor",
+   "Push button",
+   "Female-male wires"
+  ],
+  "buildTips": [
+   {
+    "text": "Pin labels often hide under the white dome. Pop it off gently to peek.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/10-room-guard-alarm.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "5V (5 volts)",
+    "color": "#7F1D1D",
+    "to": [
+     {
+      "part": "Motion sensor",
+      "leg": "VCC pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "GPIO 5",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "Motion sensor",
+      "leg": "OUT pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 7",
+    "color": "#0F766E",
+    "to": [
+     {
+      "part": "Buzzer",
+      "leg": "+ leg (the long one)",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "GPIO 3",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "Red LED",
+      "leg": "+ leg (the long one)",
+      "resistor": "220 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 4,
+    "from": "GPIO 10",
+    "color": "#F472B6",
+    "to": [
+     {
+      "part": "On/off",
+      "leg": "one leg",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "Motion sensor",
+      "leg": "GND pin"
+     },
+     {
+      "part": "Buzzer",
+      "leg": "− leg"
+     },
+     {
+      "part": "Red LED",
+      "leg": "− leg (the short one)"
+     },
+     {
+      "part": "On/off",
+      "leg": "the leg on the opposite corner"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/10-room-guard-alarm.py",
+  "whatShouldHappen": "After a 60-second warm-up, wave your hand: the LED flashes and the buzzer beeps.",
+  "whyItWorks": "The motion sensor sees infrared heat from warm bodies, so it notices people and pets but not a rolling ball.",
+  "levelUps": [
+   {
+    "title": "Knob detective",
+    "difficulty": "Easy",
+    "how": "The sensor has 2 orange knobs: one sets how far it sees, one how long it stays on. Turn one a little and test.",
+    "needs": "Small screwdriver"
+   },
+   {
+    "title": "Spy mode",
+    "difficulty": "Easy",
+    "how": "Delete the **buzzer.on()** and **buzzer.off()** lines inside the for-loop. Now it only flashes and counts.",
+    "needs": null
+   },
+   {
+    "title": "Team-up: ninja test",
+    "difficulty": "Play",
+    "how": "Can your sister sneak past without setting it off?",
+    "needs": null
+   }
+  ],
+  "didntWork": "Nothing for a minute? That’s the warm-up. Goes off by itself? Turn its sensitivity knob down.",
+  "helpers": [],
+  "pins": {
+   "classic 13": 3,
+   "classic 25": 7,
+   "classic 27": 5,
+   "classic 32": 10
+  }
+ },
+ {
+  "number": 11,
+  "id": "m11",
+  "slug": "11-tv-remote-light-show",
+  "title": "TV Remote Light Show",
+  "level": 3,
+  "team": true,
+  "goal": "Crack your remote’s secret codes, then use them to change colors from across the room.",
+  "parts": [
+   "IR receiver + remote",
+   "RGB LED",
+   "1 × 220 Ω and 2 × 100 Ω resistors",
+   "Jumper wires"
+  ],
+  "buildTips": [
+   {
+    "text": "Check the labels on YOUR IR module: pin order can differ.",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/11-tv-remote-light-show.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 4",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "IR receiver",
+      "leg": "S pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 1,
+    "from": "3V3 (3.3 volts)",
+    "color": "#DC2626",
+    "to": [
+     {
+      "part": "IR receiver",
+      "leg": "+ pin",
+      "resistor": null
+     }
+    ]
+   },
+   {
+    "net": 2,
+    "from": "GPIO 7",
+    "color": "#F472B6",
+    "to": [
+     {
+      "part": "RGB LED",
+      "leg": "R leg",
+      "resistor": "220 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 3,
+    "from": "GPIO 6",
+    "color": "#16A34A",
+    "to": [
+     {
+      "part": "RGB LED",
+      "leg": "G leg",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": 4,
+    "from": "GPIO 5",
+    "color": "#A78BFA",
+    "to": [
+     {
+      "part": "RGB LED",
+      "leg": "B leg",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "IR receiver",
+      "leg": "− pin"
+     },
+     {
+      "part": "RGB LED",
+      "leg": "− leg (the longest)"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/11-tv-remote-light-show.py",
+  "whatShouldHappen": "Step 1: press each remote button and write down the code the Output box shows. Step 2: put YOUR codes in the program, click **Upload** again, then press 1, 2, 3, 4 or 0.",
+  "whyItWorks": "The remote flashes invisible infrared light in a pattern, like Morse code your eyes can’t see.",
+  "levelUps": [
+   {
+    "title": "More colors",
+    "difficulty": "Easy",
+    "how": "Copy an **if key == …** line, put in your code for button 5, and pick a new **set_color(r, g, b)** (each 0–255).",
+    "needs": null
+   },
+   {
+    "title": "Bright and dim",
+    "difficulty": "Medium",
+    "how": "Add 2 lines with your VOL+ and VOL− codes: **set_color(255, 255, 255)** for bright, **set_color(20, 20, 20)** for dim.",
+    "needs": null
+   },
+   {
+    "title": "Team-up: DJ",
+    "difficulty": "Play",
+    "how": "Your sister is the DJ with the remote while you add more colors.",
+    "needs": null
+   }
+  ],
+  "didntWork": "No codes appear? Check S → GPIO 4 and point the remote up close. Colors don’t change? Put in YOUR codes and click **Upload** again.",
+  "helpers": [
+   "ir_rx"
+  ],
+  "pins": {
+   "classic 14": 4,
+   "classic 25": 7,
+   "classic 26": 6,
+   "classic 27": 5
+  }
+ },
+ {
+  "number": 12,
+  "id": "m12",
+  "slug": "12-wi-fi-control-panel",
+  "title": "Wi-Fi Control Panel",
+  "level": 3,
+  "team": false,
+  "goal": "Your ESP32 makes its own Wi-Fi network and a web page. Tap buttons on a phone or tablet to control an LED, with no wires!",
+  "parts": [
+   "Green LED + 100 Ω resistor",
+   "Jumper wires",
+   "A phone or tablet with Wi-Fi"
+  ],
+  "buildTips": [
+   {
+    "text": "No extra wiring: the phone connects through the air!",
+    "warning": false
+   }
+  ],
+  "map": "boards/esp32c3/maps/12-wi-fi-control-panel.svg",
+  "wires": [
+   {
+    "net": 0,
+    "from": "GPIO 3",
+    "color": "#F59E0B",
+    "to": [
+     {
+      "part": "LED",
+      "leg": "+ leg (the long one)",
+      "resistor": "100 Ω resistor"
+     }
+    ]
+   },
+   {
+    "net": "gnd",
+    "from": "Blue GND rail",
+    "color": "#2563EB",
+    "to": [
+     {
+      "part": "LED",
+      "leg": "− leg (the short one)"
+     }
+    ],
+    "note": "Every one of these goes to the blue GND rail. The ESP32’s GND pin goes there too."
+   }
+  ],
+  "code": "boards/esp32c3/code/12-wi-fi-control-panel.py",
+  "whatShouldHappen": "Join the Wi-Fi “Inventor-ESP32” (password: **makeitglow**), open **http://192.168.4.1** and tap ON and OFF.",
+  "whyItWorks": "Your ESP32 is now a tiny web server. It sends HTML, the language every website is built from.",
+  "levelUps": [
+   {
+    "title": "Make it yours",
+    "difficulty": "Easy",
+    "how": "Change **Inventor-ESP32** to your own name, and **background:#0F1B3D** to **background:purple**. Passwords need 8+ letters.",
+    "needs": null
+   },
+   {
+    "title": "Blink button",
+    "difficulty": "Challenge",
+    "how": "Copy the **/off** link line and change it to **/blink**, **BLINK** and **orange**. Under **led.off()**, add **elif \"GET /blink\" in request:** (lined up with the other **elif**) and, 4 more spaces in, **for i in range(5): led.on(); time.sleep(0.3); led.off(); time.sleep(0.3)**",
+    "needs": null
+   },
+   {
+    "title": "Weather web page",
+    "difficulty": "Challenge",
+    "how": "Wire the DHT11 like Project 7. Add **import dht** and **sensor = dht.DHT11(Pin(6))** near the top. In page(), add **sensor.measure()** above **secs =**, change that line to **secs = str(sensor.temperature())**, and **seconds** to **°C**.",
+    "needs": "Temp & humidity sensor"
+   }
+  ],
+  "didntWork": "Page won’t open? Stay on “Inventor-ESP32” even if it says no internet, turn off mobile data, and type http:// (not https).",
+  "helpers": [],
+  "pins": {
+   "classic 4": 6,
+   "classic 13": 3
+  }
+ }
+]

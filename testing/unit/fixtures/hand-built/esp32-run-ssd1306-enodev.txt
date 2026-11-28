@@ -1,0 +1,10 @@
+MPY: soft reboot
+Traceback (most recent call last):
+  File "main.py", line 7, in <module>
+  File "ssd1306.py", line 115, in __init__
+  File "ssd1306.py", line 37, in init_display
+  File "ssd1306.py", line 120, in write_cmd
+OSError: [Errno 19] ENODEV
+MicroPython v1.29.0 on 2026-08-24; Generic ESP32 module with ESP32
+Type "help()" for more information.
+>>> 

@@ -1,0 +1,509 @@
+{
+ "appName": "Inventor Studio",
+ "aiNote": "AI-written guide · may contain mistakes",
+ "aiCodeNote": "AI-written code · may contain mistakes",
+ "welcome": {
+  "eyebrow": "Welcome, Inventor!",
+  "title": "ESP32 Inventor’s Manual",
+  "personalLine": "Grey’s Edition. Serial No. 001 of 001: the first one, and the only one.",
+  "heroImage": "images/esp32_hero.png"
+ },
+ "beforeYouStart": {
+  "forTheInventor": "This guide was written with AI help, and AI can make mistakes. If something doesn’t work, it might be the guide, not you! Finding and fixing mistakes is called debugging. Real engineers do it every day.",
+  "forGrownUps": "Nothing here was tested on real hardware yet. ELEGOO’s tutorial for this kit uses Arduino (C++). This guide uses MicroPython instead, so everything runs from this web page with nothing to install. Both are real languages; he can try Arduino later.",
+  "safety": {
+   "title": "Can this zap me? Nope.",
+   "text": "Everything runs on USB: 5 volts, like a phone charger. The pins use 3.3 volts. That’s far too little to shock anyone.",
+   "checks": [
+    {
+     "text": "Unplug USB before moving wires.",
+     "ok": true
+    },
+    {
+     "text": "Keep tiny parts away from toddlers and pets.",
+     "ok": true
+    },
+    {
+     "text": "Never wire the 5-volt pin (VIN or 5V) or 3V3 straight to GND.",
+     "ok": false
+    }
+   ]
+  }
+ },
+ "meetYourEsp32": {
+  "lead": "You already know the Raspberry Pi. A Pi is a tiny computer. An ESP32 is a tiny brain you build into things.",
+  "compare": [
+   [
+    "",
+    "Raspberry Pi",
+    "ESP32"
+   ],
+   [
+    "What it is",
+    "A full computer",
+    "A computer on one chip"
+   ],
+   [
+    "Runs",
+    "Linux + lots of apps",
+    "ONE program, forever"
+   ],
+   [
+    "Starts in",
+    "About 30 seconds",
+    "Less than a second"
+   ],
+   [
+    "Language",
+    "Python",
+    "MicroPython (Python for tiny boards)"
+   ]
+  ],
+  "goldenRule": "Never send more than 3.3 volts into a signal pin."
+ },
+ "breadboard": {
+  "map": "maps/breadboard.svg",
+  "ledLegs": "Long leg = + (toward the pin). Short leg = − (toward GND). Always add a resistor.",
+  "doThisOnce": "Wire ESP32 GND to a blue rail and 3V3 (3.3 volts) to a red rail. Every project can use them."
+ },
+ "placement": {
+  "map": "maps/placement.svg",
+  "steps": [
+   "Push the two breadboards together, long sides touching.",
+   "Hold the ESP32 across the seam, like in the picture.",
+   "Press down gently and evenly until the pins sink in."
+  ],
+  "checks": [
+   {
+    "text": "Every pin sits in a short 5-hole row.",
+    "ok": true
+   },
+   {
+    "text": "No pin in a long red or blue rail!",
+    "ok": false
+   }
+  ],
+  "railRule": "The red rail with 3V3 is 3.3 volts only. Parts that need 5 volts get a wire straight from the 5-volt pin (VIN or 5V).",
+  "footnote": "Your exact holes may differ. Compare with the photo in ELEGOO’s tutorial."
+ },
+ "howToReadAMap": [
+  "Unplug USB before you wire.",
+  "Follow one colored wire at a time, from the ESP32 pin to the part.",
+  "Blue lines go to the blue GND rail. Red 3V3 (3.3 volts) goes to the red rail. Dashed dark red is the 5-volt pin (VIN or 5V).",
+  "Numbers by resistors are ohms (Ω).",
+  "It’s a map, not a photo: find each pin by the label printed on your board."
+ ],
+ "debugDetective": [
+  {
+   "problem": "Board isn’t in the Connect list",
+   "fix": "Try another USB cable (some only charge). A grown-up may need the free CP210x driver."
+  },
+  {
+   "problem": "“This browser can’t connect to boards”",
+   "fix": "Use Chrome or Edge on a laptop, desktop or Chromebook."
+  },
+  {
+   "problem": "Set Up stuck on “Connecting…”",
+   "fix": "Hold the BOOT button on the board until the bar moves."
+  },
+  {
+   "problem": "IndentationError",
+   "fix": "Python cares about spaces. Line it up with the lines around it: 4 spaces for each step in."
+  },
+  {
+   "problem": "SyntaxError",
+   "fix": "Check the line named AND the one above: a missing ), \" or a : after if, while or def."
+  },
+  {
+   "problem": "NameError: name … isn’t defined",
+   "fix": "Check spelling and capitals: led is not Led."
+  },
+  {
+   "problem": "OSError, or a part “isn’t answering”",
+   "fix": "Check that part’s wires, one at a time."
+  },
+  {
+   "problem": "Nothing happens after Upload",
+   "fix": "Is the dot green? Press EN on the board. Still nothing? Unplug, count to 3, plug back in."
+  },
+  {
+   "problem": "LED stays dark",
+   "fix": "Flip it: long leg toward the pin. Check its resistor and GND wire."
+  },
+  {
+   "problem": "Still stuck?",
+   "fix": "The AI may have made a mistake! Compare your wiring with ELEGOO’s tutorial, or ask a grown-up."
+  }
+ ],
+ "inventory": [
+  {
+   "page": "The brain, wires and LEDs",
+   "groups": [
+    {
+     "name": "Brain & power",
+     "items": [
+      {
+       "image": "images/esp32.png",
+       "name": "ESP32 board",
+       "quantity": "1",
+       "usedIn": "All projects"
+      },
+      {
+       "image": "images/usb.png",
+       "name": "USB-C cable",
+       "quantity": "1",
+       "usedIn": "All projects"
+      },
+      {
+       "image": "images/psu.png",
+       "name": "Power module",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/battery.png",
+       "name": "9 V battery + clip",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      }
+     ]
+    },
+    {
+     "name": "Building",
+     "items": [
+      {
+       "image": "images/breadboard.png",
+       "name": "Breadboard",
+       "quantity": "2",
+       "usedIn": "All projects"
+      },
+      {
+       "image": "images/jumpers.png",
+       "name": "Jumper wires",
+       "quantity": "65",
+       "usedIn": "All projects"
+      },
+      {
+       "image": "images/dupont.png",
+       "name": "Female-male wires",
+       "quantity": "10",
+       "usedIn": "Projects 9, 10"
+      }
+     ]
+    },
+    {
+     "name": "LEDs",
+     "items": [
+      {
+       "image": "images/led_red.png",
+       "name": "Red LED",
+       "quantity": "5",
+       "usedIn": "Projects 1, 2, 10"
+      },
+      {
+       "image": "images/led_yellow.png",
+       "name": "Yellow LED",
+       "quantity": "5",
+       "usedIn": "Project 2"
+      },
+      {
+       "image": "images/led_green.png",
+       "name": "Green LED",
+       "quantity": "5",
+       "usedIn": "Projects 2, 6, 12"
+      },
+      {
+       "image": "images/led_blue.png",
+       "name": "Blue LED",
+       "quantity": "5",
+       "usedIn": "Project 6"
+      },
+      {
+       "image": "images/led_white.png",
+       "name": "White LED",
+       "quantity": "5",
+       "usedIn": "Projects 4, 6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "page": "Screens and sensors",
+   "groups": [
+    {
+     "name": "Color & screens",
+     "items": [
+      {
+       "image": "images/rgb.png",
+       "name": "RGB LED",
+       "quantity": "2",
+       "usedIn": "Projects 5, 11"
+      },
+      {
+       "image": "images/oled.png",
+       "name": "OLED screen",
+       "quantity": "1",
+       "usedIn": "Project 7"
+      },
+      {
+       "image": "images/seg1.png",
+       "name": "1-digit display",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/seg4.png",
+       "name": "4-digit display",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      }
+     ]
+    },
+    {
+     "name": "Heat & light",
+     "items": [
+      {
+       "image": "images/dht.png",
+       "name": "Temp & humidity sensor",
+       "quantity": "1",
+       "usedIn": "Project 7"
+      },
+      {
+       "image": "images/thermistor.png",
+       "name": "Thermistor (heat)",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/ldr.png",
+       "name": "Light sensor",
+       "quantity": "2",
+       "usedIn": "Project 4"
+      }
+     ]
+    },
+    {
+     "name": "Distance, motion & tilt",
+     "items": [
+      {
+       "image": "images/ultra.png",
+       "name": "Distance sensor",
+       "quantity": "1",
+       "usedIn": "Project 8"
+      },
+      {
+       "image": "images/pir.png",
+       "name": "Motion sensor (PIR)",
+       "quantity": "1",
+       "usedIn": "Project 10"
+      },
+      {
+       "image": "images/tilt.png",
+       "name": "Tilt switch",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/gy6500.png",
+       "name": "Tilt & spin sensor",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "page": "Signals, controls and sound",
+   "groups": [
+    {
+     "name": "Invisible signals",
+     "items": [
+      {
+       "image": "images/ir.png",
+       "name": "IR receiver",
+       "quantity": "1",
+       "usedIn": "Project 11"
+      },
+      {
+       "image": "images/iremit.png",
+       "name": "IR emitter",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/remote.png",
+       "name": "Remote control",
+       "quantity": "1",
+       "usedIn": "Project 11"
+      },
+      {
+       "image": "images/rfid.png",
+       "name": "RFID reader",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      }
+     ]
+    },
+    {
+     "name": "Controls",
+     "items": [
+      {
+       "image": "images/button.png",
+       "name": "Push button",
+       "quantity": "5",
+       "usedIn": "Projects 2, 3, 6, 10"
+      },
+      {
+       "image": "images/pot.png",
+       "name": "Knob",
+       "quantity": "1",
+       "usedIn": "Project 5"
+      },
+      {
+       "image": "images/joy.png",
+       "name": "Joystick",
+       "quantity": "1",
+       "usedIn": "Project 9"
+      },
+      {
+       "image": "images/keypad.png",
+       "name": "4×4 keypad",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      }
+     ]
+    },
+    {
+     "name": "Sound",
+     "items": [
+      {
+       "image": "images/buzzer_active.png",
+       "name": "Active buzzer",
+       "quantity": "1",
+       "usedIn": "Projects 6, 8, 10"
+      },
+      {
+       "image": "images/buzzer_passive.png",
+       "name": "Passive buzzer",
+       "quantity": "1",
+       "usedIn": "Project 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "page": "Motion and helpers",
+   "groups": [
+    {
+     "name": "Motors",
+     "items": [
+      {
+       "image": "images/servo.png",
+       "name": "Servo motor",
+       "quantity": "1",
+       "usedIn": "Project 9"
+      },
+      {
+       "image": "images/stepper.png",
+       "name": "Stepper motor",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/uln2003.png",
+       "name": "Stepper driver",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/dcmotor.png",
+       "name": "DC motor + fan",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      }
+     ]
+    },
+    {
+     "name": "Helpers",
+     "items": [
+      {
+       "image": "images/res.png",
+       "name": "Resistors",
+       "quantity": "120",
+       "usedIn": "Most projects"
+      },
+      {
+       "image": "images/relay.png",
+       "name": "5 V relay",
+       "quantity": "1",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/transistor.png",
+       "name": "Transistor",
+       "quantity": "2",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/diode.png",
+       "name": "Diode",
+       "quantity": "2",
+       "usedIn": "Bonus part"
+      },
+      {
+       "image": "images/chip.png",
+       "name": "Chips (1 of each)",
+       "quantity": "2",
+       "usedIn": "Bonus part"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bonusIdeas": [
+  {
+   "image": "images/keypad.png",
+   "title": "Secret code vault",
+   "text": "Keypad + servo: type the right code and the “lock” swings open."
+  },
+  {
+   "image": "images/rfid.png",
+   "title": "Magic key card",
+   "text": "RFID reader: wave a card and the ESP32 knows who it is."
+  },
+  {
+   "image": "images/seg4.png",
+   "title": "Countdown clock",
+   "text": "4-digit display: a rocket launch or homework timer."
+  },
+  {
+   "image": "images/stepper.png",
+   "title": "Precise turner",
+   "text": "Stepper motor + driver: turns in tiny exact steps, like a clock hand."
+  },
+  {
+   "image": "images/iremit.png",
+   "title": "Your own remote",
+   "text": "IR emitter: make your ESP32 send remote codes itself."
+  },
+  {
+   "image": "images/gy6500.png",
+   "title": "Tilt maze",
+   "text": "Tilt & spin sensor: tip the board to steer a dot on the OLED."
+  }
+ ],
+ "bonusRules": [
+  {
+   "text": "Relay rule: only low-voltage parts from this kit. Never anything that plugs into a wall.",
+   "ok": false
+  },
+  {
+   "text": "Motors: always use a helper (driver board or transistor). Never wire a motor straight to a pin.",
+   "ok": false
+  }
+ ]
+}

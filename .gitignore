@@ -1,0 +1,10 @@
+node_modules/
+dist/
+testing/test_results/
+.0/TRASH_OLD/
+.0/SCREENSHOTS/
+*.log
+.cache/
+
+# Private build brief (names people; stays on this PC)
+INSTRUCTIONS_FOR_CLAUDE_CODE.md

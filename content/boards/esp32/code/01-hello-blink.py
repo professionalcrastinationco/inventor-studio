@@ -1,0 +1,12 @@
+# Project 1: Hello, Blink!
+from machine import Pin
+import time
+
+led = Pin(13, Pin.OUT)  # the LED is wired to D13
+print("Hello from my ESP32!")
+
+while True:             # repeat forever
+    led.on()            # ON: the pin gives 3.3 volts
+    time.sleep(0.5)     # wait half a second
+    led.off()           # OFF: the pin gives 0 volts
+    time.sleep(0.5)

@@ -1,0 +1,27 @@
+=== CMD 0 'import ubinascii\n_f=open("main.py",\'wb\')'
+=== CMD 1 "_w(_a('YQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KY"
+=== CMD 2 "_w(_a('CWMKMjEgwrBDIDIyMCDOqQphDQpiCWMKM"
+=== CMD 3 "_w(_a('MSDCsEMgMjIwIM6pCmENCmIJYwoyMSDCs"
+=== CMD 4 '_f.close()\ndel _f,_w,_a'
+=== CMD 5 'import os\ntry:\n os.mkdir("ir_rx")\nexcept'
+=== CMD 6 'import ubinascii\n_f=open("ir_rx/nec.py",'
+=== CMD 7 "_w(_a('eCA9IDENCsKw'))"
+=== CMD 8 '_f.close()\ndel _f,_w,_a'
+=== CMD 9 'import os\ntry:\n os.mkdir("ir_rx")\nexcept'
+=== CMD 10 'import os\nfor _n in os.listdir(""):\n pri'
+ir_rx
+main.py
+t.py
+=== CMD 11 'import os\nfor _n in os.listdir("nothere"'
+EXC OSError [Errno 2] ENOENT
+=== CMD 12 'import os\nfor _p in ["main.py","ir_rx/ne'
+633
+9
+-1
+=== CMD 13 'import ubinascii\nwith open("main.py",\'rb'
+YQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0K
+YgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYglj
+CjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIx
+IMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKYQ0KYgljCjIxIMKwQyAyMjAgzqkKZW5k
+MATCH True 633
+NEC b'x = 1\r\n\xc2\xb0'
