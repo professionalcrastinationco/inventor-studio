@@ -65,14 +65,23 @@ for (const slug of ['02-traffic-light', '09-joystick-robot-arm', '06-reaction-ra
         const otherNet = map.locator(`g.net[data-net="${other}"]`).first()
         await expect.poll(async () => Number(await otherNet.evaluate((e) => getComputedStyle(e).opacity))).toBeLessThan(0.5)
       }
-      await expect(page.getByTestId('wire-step')).toContainText(`Wire ${i + 1} of ${nets.length}`)
+      // the wire list in the trail marks this wire as the current one
+      const rows = page.getByTestId('wire-list').locator('li')
+      await expect(rows).toHaveCount(nets.length)
+      await expect(rows.nth(i)).toHaveAttribute('aria-current', 'step')
+      await expect(page.getByTestId('wire-list').locator('[aria-current]')).toHaveCount(1)
       // map + current wire step + its buttons all visible without scrolling
       await expectInViewport(page, map)
       await expectInViewport(page, page.getByTestId('wire-step'))
-      await expectInViewport(page, page.getByRole('button', { name: 'Next Wire' }))
+      await expectInViewport(page, page.getByTestId('next-wire'))
+      await expect(page.getByTestId('next-wire')).toHaveText(i === nets.length - 1 ? 'Next: Code' : 'Next Wire')
       await expectInViewport(page, page.getByRole('button', { name: 'Show All' }))
-      await page.getByRole('button', { name: 'Next Wire' }).click()
+      expect(await page.locator('main').evaluate((m) => m.scrollHeight <= m.clientHeight + 1), 'no scroll in main').toBe(true)
+      await page.getByTestId('next-wire').click()
     }
+    // the last wire's button goes on to Code
+    await expect(page).toHaveURL(new RegExp(`${slug}/code$`))
+    await page.goto(`/#/project/${slug}/build`)
     await expect(page.getByTestId('wire-list').locator('[data-done]')).toHaveCount(nets.length)
     await expect(map).toHaveAttribute('data-mode', 'all')
     // images inside the inlined SVG resolve
@@ -87,11 +96,13 @@ for (const slug of ['02-traffic-light', '09-joystick-robot-arm', '06-reaction-ra
 
 test('wire sentence wording and Show All / Back', async ({ page }) => {
   await page.goto('/#/project/02-traffic-light/build')
-  await expect(page.getByTestId('wire-sentence')).toHaveText('D13 → 220 Ω resistor → Red, + leg (the long one)')
+  await expect(page.getByTestId('wire-sentence')).toHaveText('D13 → 220 Ω resistor → Red')
+  await expect(page.getByTestId('wire-leg')).toHaveText('+ leg (the long one)')
   await page.getByRole('button', { name: 'Show All' }).click()
   await expect(page.getByTestId('wiremap')).toHaveAttribute('data-mode', 'all')
   await page.getByRole('button', { name: 'Next Wire' }).click()
-  await expect(page.getByTestId('wire-sentence')).toHaveText('D14 → 220 Ω resistor → Yellow, + leg (the long one)')
+  await expect(page.getByTestId('wire-sentence')).toHaveText('D14 → 220 Ω resistor → Yellow')
+  await expect(page.getByTestId('wire-leg')).toHaveText('+ leg (the long one)')
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page.getByTestId('wiremap')).toHaveAttribute('data-active-net', '0')
 })
@@ -111,7 +122,7 @@ test('project done flow: It Worked! marks done and offers Level Up / Next Projec
   await expect(page).toHaveURL(/03-birthday-song-machine\/gather$/)
   await page.goto('/#/projects')
   await expect(page.getByTestId('project-card-2').getByTestId('done-check')).toBeVisible()
-  await expect(page.getByTestId('project-card-1')).toContainText('Next up')
+  await expect(page.getByTestId('project-card-1')).toContainText('Next Up')
   await page.goto('/#/')
   await expect(page.getByTestId('progress-count')).toHaveText('1 of 12 projects done')
 })
@@ -147,6 +158,8 @@ test('without Web Serial the guide still works and board features say why', asyn
 test('reset my progress uses an in-page confirm', async ({ page }) => {
   await page.goto('/#/project/02-traffic-light/test')
   await page.getByTestId('it-worked').click()
+  // the reset link lives at the foot of the list pages (and in the narrow menu)
+  await page.goto('/#/projects')
   page.on('dialog', () => {
     throw new Error('native dialog used')
   })
@@ -170,7 +183,7 @@ test('every project: wire panel never overflows and no raw ** shows on any tab',
       const fits = await page.getByTestId('wire-step').evaluate((e) => e.scrollHeight <= e.clientHeight + 1)
       expect(fits, `${p.slug} wire ${i + 1} fits its panel`).toBe(true)
       await expectInViewport(page, page.getByTestId('wire-step'))
-      await page.getByRole('button', { name: 'Next Wire' }).click()
+      await page.getByTestId('next-wire').click()
     }
     for (const tab of ['gather', 'test', 'levelup']) {
       await page.goto(`/#/project/${p.slug}/${tab}`)

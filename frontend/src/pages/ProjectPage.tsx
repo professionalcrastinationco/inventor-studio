@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
-import { flushSync } from 'react-dom'
-import { PrinterIcon, UsersThreeIcon } from '@phosphor-icons/react'
-import { PageHeader } from '../components/Shell'
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { createPortal, flushSync } from 'react-dom'
+import { CodeIcon, FlaskIcon, PackageIcon, PlugsConnectedIcon, PrinterIcon, RocketLaunchIcon, SmileyMehIcon } from '@phosphor-icons/react'
+import { Screen } from '../components/Shell'
+import { Rail, type StopState, type TrailStop } from '../components/Trail'
 import { WiringMap } from '../components/WiringMap'
-import { LinkButton, Pill, Spinner, levelTone } from '../components/ui'
+import { AiPill, Button, LinkButton, Spinner } from '../components/ui'
 import { href, type TabId } from '../lib/router'
 import { isGroundWire, targetText, wireSentence, Rich } from '../lib/text'
 import type { Project } from '../lib/types'
@@ -12,122 +13,146 @@ import { CodeTab } from '../project/CodeTab'
 import { GatherTab } from '../project/GatherTab'
 import { LevelUpTab } from '../project/LevelUpTab'
 import { TestTab } from '../project/TestTab'
+import { useBoard } from '../state/boardSession'
 import { flushPendingEdits, loadEdits, useEditsVersion } from '../state/codeEdits'
-import { useContentText, useProjects } from '../state/content'
+import { useContentText, useProjects, useSite } from '../state/content'
 import { useProfile } from '../state/profile'
-import { Page } from '../components/Shell'
-import { isNew } from './Projects'
+import { useProgress } from '../state/progress'
 
-const TAB_LABELS: Record<TabId, string> = {
-  gather: 'Gather',
-  build: 'Build',
-  code: 'Code',
-  test: 'Test',
-  levelup: 'Level Up',
+const STEPS: { tab: TabId; label: string; icon: ReactNode }[] = [
+  { tab: 'gather', label: 'Gather', icon: <PackageIcon weight="fill" /> },
+  { tab: 'build', label: 'Build', icon: <PlugsConnectedIcon weight="fill" /> },
+  { tab: 'code', label: 'Code', icon: <CodeIcon weight="bold" /> },
+  { tab: 'test', label: 'Test', icon: <FlaskIcon weight="fill" /> },
+  { tab: 'levelup', label: 'Level Up', icon: <RocketLaunchIcon weight="fill" /> },
+]
+
+/** Print: saves typing still waiting for the auto-save first, so it goes on the paper too. */
+export function printProject() {
+  flushSync(flushPendingEdits)
+  window.print()
 }
+
+export function PrintButton() {
+  return (
+    <Button variant="quiet" onClick={printProject} data-testid="print">
+      <PrinterIcon weight="bold" />
+      Print
+    </Button>
+  )
+}
+
+/** The rail's quiet footer: Print and the AI pill. */
+export function RailFoot({ print = true }: { print?: boolean }) {
+  const site = useSite()
+  return (
+    <>
+      {print && <PrintButton />}
+      <AiPill text={site.aiNote} />
+    </>
+  )
+}
+
+const WIDE_CODE = '(min-width: 1800px)'
+function useMatch(query: string): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(query)
+      m.addEventListener('change', cb)
+      return () => m.removeEventListener('change', cb)
+    },
+    () => window.matchMedia(query).matches,
+    () => true,
+  )
+}
+
+/** What each tab gets to draw the rail with its own extras (the wire list, the footer). */
+export type MakeRail = (opts?: { wires?: ReactNode; foot?: ReactNode; slim?: boolean }) => ReactNode
 
 export function ProjectPage({ slug, tab }: { slug: string; tab: TabId }) {
   const profile = useProfile()
   const { projects } = useProjects()
+  const progress = useProgress()
+  const board = useBoard()
+  // The Code step needs the width for the editor: below 1800px its rail shows icons only.
+  const wideCode = useMatch(WIDE_CODE)
+
   if (!projects || !profile) return <Spinner />
   const index = projects.findIndex((p) => p.slug === slug)
   const project = projects[index]
-  if (!project) {
+  if (!project) return <NotReady boardName={profile.name} />
+  const nextProject = projects[index + 1]
+
+  const projectDone = progress.projectsDone.includes(project.slug)
+  const wiresDone = progress.wiresDone[project.slug] ?? []
+  const allWires = project.wires.length > 0 && project.wires.every((w) => wiresDone.includes(String(w.net)))
+  const uploaded = board.uploadKey === `${profile.id}/${project.slug}` && (board.upload === 'uploaded' || board.upload === 'stopped')
+  const isDone: Record<TabId, boolean> = {
+    gather: projectDone || wiresDone.length > 0,
+    build: projectDone || allWires,
+    code: projectDone || uploaded,
+    test: projectDone,
+    levelup: false,
+  }
+
+  const makeRail: MakeRail = (opts = {}) => {
+    const stops: TrailStop[] = STEPS.map((s) => {
+      const state: StopState = s.tab === tab ? 'now' : isDone[s.tab] ? 'done' : 'later'
+      return {
+        key: s.tab,
+        label: s.label,
+        href: href({ name: 'project', slug: project.slug, tab: s.tab }),
+        icon: s.icon,
+        state,
+        children: s.tab === 'build' && tab === 'build' ? opts.wires : undefined,
+      }
+    })
     return (
-      <Page>
-        <PageHeader title="Not ready for your board yet">
-          <p className="mt-3 text-xl text-slate-600">This project doesn’t have a version for the {profile.name} yet.</p>
-        </PageHeader>
-        <LinkButton href={href({ name: 'projects' })} variant="violet" size="lg">
-          See All Projects
-        </LinkButton>
-      </Page>
+      <Rail
+        ariaLabel={`Project ${project.number} steps`}
+        label={`Project ${project.number}`}
+        title={project.title}
+        short={project.number}
+        stops={stops}
+        slim={opts.slim}
+        foot={opts.foot ?? <RailFoot />}
+      />
     )
   }
-  const nextProject = projects[index + 1]
-  const isBuild = tab === 'build'
-  // Build and Code fill the screen height (map + wire step, editor + Output).
-  const isFull = isBuild || tab === 'code'
 
+  const slimCode = tab === 'code' && !wideCode
   return (
     <>
-      <div
-        className={`no-print mx-auto flex w-full max-w-[1600px] flex-col px-6 lg:px-10 ${isFull ? 'min-h-full pt-3 pb-1.5 lg:h-full' : 'min-h-full py-6'}`}
-        data-testid="project-page"
-      >
-        <PageHeader
-          compact
-          title={
-            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span data-caption="" className="text-lg font-bold tracking-wide text-violet-700 uppercase">Project {project.number}</span>
-              <span>{project.title}</span>
-              <span className="flex gap-2">
-                <Pill tone={levelTone(project.level)}>Level {project.level}</Pill>
-                {project.team && (
-                  <Pill tone="pink">
-                    <UsersThreeIcon weight="bold" className="size-4" />
-                    Team-up
-                  </Pill>
-                )}
-                {isNew(project.addedOn) && <Pill tone="amber">New!</Pill>}
-              </span>
-            </span>
-          }
-        >
-          <p className={`mt-0.5 text-lg text-slate-500 ${isFull ? 'truncate' : ''}`} title={project.goal}>
-            {project.goal}
-          </p>
-        </PageHeader>
-
-        <div className={`flex items-center gap-4 ${isFull ? 'my-1.5' : 'my-3'}`}>
-          <ol className="flex flex-wrap gap-2" aria-label="Project steps" data-testid="project-tabs">
-            {(Object.keys(TAB_LABELS) as TabId[]).map((t, i) => {
-              const active = t === tab
-              return (
-                <li key={t}>
-                  <a
-                    href={href({ name: 'project', slug: project.slug, tab: t })}
-                    aria-current={active ? 'step' : undefined}
-                    className={`flex min-h-12 items-center gap-2.5 rounded-xl border-2 px-3 text-lg lg:px-4 font-semibold whitespace-nowrap no-underline ${
-                      active ? 'border-violet-600 bg-violet-600 text-white' : 'border-line bg-white text-ink hover:border-slate-300'
-                    }`}
-                  >
-                    <span
-                      data-badge=""
-                      className={`flex size-7 items-center justify-center rounded-full text-sm font-bold ${
-                        active ? 'bg-white text-violet-700' : 'bg-slate-200 text-slate-600'
-                      }`}
-                    >
-                      {i + 1}
-                    </span>
-                    {TAB_LABELS[t]}
-                  </a>
-                </li>
-              )
-            })}
-          </ol>
-          <button
-            type="button"
-            onClick={() => {
-              // Typing still waiting for the auto-save goes on the paper too.
-              flushSync(flushPendingEdits)
-              window.print()
-            }}
-            className={`ml-auto flex min-h-12 items-center gap-2 rounded-xl px-3 text-lg font-semibold text-slate-600 hover:bg-slate-100 hover:text-ink`}
-          >
-            <PrinterIcon weight="bold" className="size-5" />
-            Print
-          </button>
-        </div>
-
-        {tab === 'gather' && <GatherTab project={project} />}
-        {tab === 'build' && <BuildTab project={project} />}
-        {tab === 'code' && <CodeTab project={project} profile={profile} />}
-        {tab === 'test' && <TestTab project={project} nextProject={nextProject} />}
-        {tab === 'levelup' && <LevelUpTab project={project} />}
+      <div className="contents" data-testid="project-page">
+        {tab === 'gather' && <GatherTab project={project} makeRail={makeRail} />}
+        {tab === 'build' && <BuildTab project={project} makeRail={makeRail} />}
+        {tab === 'code' && <CodeTab project={project} profile={profile} makeRail={makeRail} slim={slimCode} />}
+        {tab === 'test' && <TestTab project={project} nextProject={nextProject} makeRail={makeRail} doneCount={progress.projectsDone.length} total={projects.length} />}
+        {tab === 'levelup' && <LevelUpTab project={project} nextProject={nextProject} makeRail={makeRail} />}
       </div>
-      <PrintSheet project={project} profileId={profile.id} />
+      {createPortal(<PrintSheet project={project} profileId={profile.id} />, document.body)}
     </>
+  )
+}
+
+function NotReadyPill() {
+  const site = useSite()
+  return <AiPill text={site.aiNote} />
+}
+
+function NotReady({ boardName }: { boardName: string }) {
+  return (
+    <Screen testId="not-ready">
+      <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
+        <SmileyMehIcon weight="duotone" className="size-24 text-slate-400" />
+        <h1 className="text-[40px] leading-tight font-extrabold">Not ready for your board yet</h1>
+        <p className="max-w-[46ch] text-xl text-slate-600">This project doesn’t have a version for the {boardName} yet.</p>
+        <LinkButton href={href({ name: 'projects' })} variant="go">
+          See All Projects
+        </LinkButton>
+        <NotReadyPill />
+      </div>
+    </Screen>
   )
 }
 
@@ -160,7 +185,7 @@ function PrintSheet({ project, profileId }: { project: Project; profileId: strin
         ))}
       </ol>
       <h2 className="text-lg font-bold">Code</h2>
-      <pre className="mb-3 rounded border border-slate-300 p-2 font-mono">{text ?? ''}</pre>
+      <pre className="mb-3 rounded border border-slate-300 p-2">{text ?? ''}</pre>
       <h2 className="text-lg font-bold">What Should Happen</h2>
       <p>
         <Rich text={project.whatShouldHappen} />

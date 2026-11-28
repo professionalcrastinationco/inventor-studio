@@ -8,3 +8,6 @@ testing/test_results/
 
 # Private build brief (names people; stays on this PC)
 INSTRUCTIONS_FOR_CLAUDE_CODE.md
+
+# Design mockups (drafts, kept local)
+.0/MOCKUPS/

@@ -25,7 +25,7 @@ export function App() {
 
   if (error)
     return (
-      <div className="flex h-full items-center justify-center p-10 text-center text-xl">
+      <div className="flex h-full items-center justify-center bg-[var(--bg)] p-10 text-center text-xl">
         <p>
           The guide could not load. Check the internet connection and refresh the page.
           <br />

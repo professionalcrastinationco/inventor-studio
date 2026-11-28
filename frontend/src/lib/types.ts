@@ -22,6 +22,8 @@ export interface SiteContent {
   aiNote: string
   aiCodeNote: string
   welcome: { eyebrow: string; title: string; personalLine: string; heroImage: string }
+  /** The first-visit "About This App" dialog. */
+  welcomeDialog: { title: string; points: string[]; help: string; button: string; aboutLink: string }
   beforeYouStart: {
     forTheInventor: string
     forGrownUps: string
@@ -100,4 +102,6 @@ export interface Project {
   helpers: string[]
   pins: Record<string, number>
   addedOn?: string
+  /** Optional picture for the project card (content path). Without it, the first special part is used. */
+  image?: string
 }

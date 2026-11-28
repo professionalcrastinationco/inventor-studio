@@ -16,7 +16,7 @@ const TARGET_EXEMPT: { why: string; selector: string }[] = [
   { why: 'the spec calls it a small link: "Board setup"', selector: '[data-testid="board-setup-link"]' },
   { why: 'inline text link inside a sentence (CP210x driver help)', selector: '[data-testid="driver-help"] a' },
   {
-    why: 'inline "Debug Detective" / "Build Tab" text link inside a banner or board message',
+    why: 'inline "Debug Detective" / "Build Tab" text link inside the dock or the top-bar board message',
     selector: [
       'error-debug-link',
       'error-build-link',
@@ -33,8 +33,14 @@ const TARGET_EXEMPT: { why: string; selector: string }[] = [
 /** Text that may be smaller than 18px. */
 const TEXT_EXEMPT: { why: string; selector: string }[] = [
   { why: 'the two small links the spec names', selector: '[data-testid="reset-progress"], [data-testid="board-setup-link"]' },
-  { why: 'pills, badges and labels that are not clickable (level, Team-up, Next up, AI pill, status chip, step numbers, Bonus part, the wire indicator chips under the wire sentence)', selector: '[data-badge]' },
-  { why: 'eyebrow, caption and meta text ("WIRE 1 OF 7", "Guide for: ...", main.py and Output panel titles, firmware version)', selector: '[data-caption]' },
+  {
+    why: 'pills and badges that are not clickable: the AI pills, the status chip, the Next Up / New! flags, project numbers and Team-up on project cards, Level Up difficulty pills, Bonus part pills, the wire numbers in the trail',
+    selector: '[data-badge]',
+  },
+  {
+    why: 'small labels above or beside a heading: the Home eyebrow ("Welcome, Inventor!"), the trail label ("Project 2", "Do this once, with a grown-up"), "Guide for: ...", the main.py file name, the Graph title, the firmware version',
+    selector: '[data-caption]',
+  },
   { why: 'table headers', selector: 'th' },
   { why: 'the code editor (the spec sets it separately: 20px or more)', selector: '.cm-editor' },
   { why: 'the Output panel text (the spec sets it separately: monospace)', selector: '[data-testid="output"]' },
@@ -141,6 +147,7 @@ const SIMPLE: [string, string][] = [
   ['Test', '/#/project/02-traffic-light/test'],
   ['Level Up', '/#/project/02-traffic-light/levelup'],
   ['Build C3', '/?board=esp32c3#/project/02-traffic-light/build'],
+  ['Code P9 (longest code line)', '/#/project/09-joystick-robot-arm/code'],
 ]
 
 test.describe('click targets 48px+ and text 18px+ at 1280x720', () => {
@@ -190,8 +197,13 @@ test.describe('click targets 48px+ and text 18px+ at 1280x720', () => {
     const n = await page.locator('[data-testid="wire-list"] li').count()
     for (let i = 0; i < n; i++) {
       await expectSizesOk(page, `Build P9 wire ${i + 1}`)
-      await page.getByRole('button', { name: 'Next Wire' }).click()
+      if (i < n - 1) await page.getByTestId('next-wire').click()
     }
+    // the last wire's "Next: Code" marks it done; Build then shows the finished view
+    await page.getByTestId('next-wire').click()
+    await expect(page.getByTestId('code-tab')).toBeVisible()
+    await page.goto('/#/project/09-joystick-robot-arm/build')
+    await expect(page.getByTestId('wire-list').locator('[data-done]')).toHaveCount(n)
     await expectSizesOk(page, 'Build P9 done')
   })
 
@@ -207,7 +219,7 @@ test.describe('click targets 48px+ and text 18px+ at 1280x720', () => {
     await useFake(page)
     await page.goto('/#/project/04-automatic-night-light/code')
     await expect(page.getByTestId('code-view')).toContainText('import time')
-    await page.getByTestId('connect-side').click()
+    await page.getByTestId('connect-top').click()
     await expect(page.getByTestId('status-chip').first()).toHaveText('Connected · ESP32')
     await page.getByTestId('upload').click()
     await expect(page.getByTestId('upload-status')).toHaveText('Uploaded!')
@@ -224,33 +236,43 @@ test.describe('click targets 48px+ and text 18px+ at 1280x720', () => {
     await expectSizesOk(page, 'Code (Reset Code confirm)')
   })
 
-  test('Code and sidebar: board unplugged message', async ({ page }) => {
+  test('Code dock and top-bar message: port busy', async ({ page }) => {
     await useFake(page, { portBusy: true })
     await page.goto('/#/project/01-hello-blink/code')
-    await page.getByTestId('connect-side').click()
-    await expect(page.getByTestId('board-message')).toBeVisible()
+    await page.getByTestId('connect-top').click()
+    await expect(page.getByTestId('connection-message')).toBeVisible()
     await expectSizesOk(page, 'Code (port busy)')
-    // the taller 18px message still leaves the sidebar footer on screen
-    await expect(page.getByTestId('reset-progress').first()).toBeInViewport({ ratio: 1 })
-    expect(await page.locator('aside').evaluate((a) => a.scrollHeight <= a.clientHeight + 1)).toBe(true)
+    await expect(page.getByTestId('upload')).toBeInViewport({ ratio: 1 })
+    await page.goto('/#/projects')
+    await expect(page.getByTestId('board-message')).toBeVisible()
+    await expectSizesOk(page, 'Top-bar message (port busy)')
+    await expect(page.getByTestId('board-pop')).toBeInViewport({ ratio: 1 })
   })
 
-  test('sidebar with the longest board message (unknown chip) fits without scrolling', async ({ page }) => {
+  test('the longest board message (unknown chip) fits on screen, in the dock and in the top bar', async ({ page }) => {
     await useFake(page, { machine: 'Generic ESP32S2 module with ESP32S2' })
     await page.goto('/#/project/01-hello-blink/code')
-    await page.getByTestId('connect-side').click()
+    await page.getByTestId('connect-top').click()
+    await expect(page.getByTestId('wrong-chip')).toBeVisible()
+    await expectSizesOk(page, 'Code (unknown chip)')
+    await expect(page.getByTestId('wrong-chip')).toBeInViewport({ ratio: 1 })
+    expect(await page.getByTestId('dock').evaluate((d) => d.scrollHeight <= d.clientHeight + 1), 'dock text fits').toBe(true)
+    await page.goto('/#/projects')
     await expect(page.getByTestId('board-message')).toBeVisible()
-    await expectSizesOk(page, 'Sidebar (unknown chip)')
-    await expect(page.getByTestId('reset-progress').first()).toBeInViewport({ ratio: 1 })
-    expect(await page.locator('aside').evaluate((a) => a.scrollHeight <= a.clientHeight + 1)).toBe(true)
+    await expectSizesOk(page, 'Top-bar message (unknown chip)')
+    await expect(page.getByTestId('board-pop')).toBeInViewport({ ratio: 1 })
   })
 
   test('Reset my progress confirm', async ({ page }) => {
     await page.goto('/#/projects')
+    await page.getByTestId('reset-progress').first().scrollIntoViewIfNeeded()
+    const foot = await page.getByTestId('page-foot').boundingBox()
+    const height = await page.locator('main').evaluate((m) => m.scrollHeight)
     await page.getByTestId('reset-progress').first().click()
     await expectSizesOk(page, 'Reset progress confirm')
-    // the confirm floats: the sidebar does not grow a scrollbar and both buttons are on screen
-    expect(await page.locator('aside').evaluate((a) => a.scrollHeight <= a.clientHeight + 1)).toBe(true)
+    // the confirm floats: nothing moves, the page does not grow, and both buttons are on screen
+    expect(await page.getByTestId('page-foot').boundingBox()).toEqual(foot)
+    expect(await page.locator('main').evaluate((m) => m.scrollHeight)).toBe(height)
     await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 })
   })
@@ -260,10 +282,33 @@ test.describe('click targets 48px+ and text 18px+ at 1280x720', () => {
     await page.goto('/#/project/01-hello-blink/build')
     await page.getByRole('button', { name: 'Open menu' }).click()
     await expectSizesOk(page, 'Narrow (menu open)')
-    // the five step tabs and Print stay on one row
-    const tops = await page.getByTestId('project-tabs').locator('li').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
+    await page.getByRole('button', { name: 'Close menu' }).click()
+    // the five steps of the compact trail stay on one row
+    const tops = await page.getByTestId('trail').locator('li.stop').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
     expect(new Set(tops).size).toBe(1)
     await page.goto('/#/projects')
     await expectSizesOk(page, 'Narrow Projects')
+    await page.goto('/#/project/02-traffic-light/code')
+    await expect(page.getByTestId('code-view')).toContainText('Pin(13, Pin.OUT)')
+    await expectSizesOk(page, 'Narrow Code')
+    await page.goto('/#/start/2')
+    await expectSizesOk(page, 'Narrow Start Here 2')
+  })
+
+  test('welcome dialog', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, storageState: { cookies: [], origins: [] } })
+    const page = await ctx.newPage()
+    await page.goto('/#/')
+    await expect(page.getByTestId('welcome-dialog')).toBeVisible()
+    await expectSizesOk(page, 'Welcome dialog')
+    await ctx.close()
+  })
+
+  test('1920x1080 main screens', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    for (const [name, url] of SIMPLE.filter(([n]) => ['Home', 'Projects', 'Build P6', 'Code (not connected)', 'Test'].includes(n))) {
+      await page.goto(url)
+      await expectSizesOk(page, `1920 ${name}`)
+    }
   })
 })

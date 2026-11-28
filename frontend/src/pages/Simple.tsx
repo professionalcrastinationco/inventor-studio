@@ -1,5 +1,5 @@
-import { Page, PageHeader } from '../components/Shell'
-import { Card, CheckList, Note, SectionTitle } from '../components/ui'
+import { NextUpDock, PageFoot, PageHead, Screen } from '../components/Shell'
+import { CheckList, Note, SectionTitle } from '../components/ui'
 import { imageUrl } from '../lib/content'
 import { Rich } from '../lib/text'
 import { useSite } from '../state/content'
@@ -7,38 +7,42 @@ import { useSite } from '../state/content'
 export function Parts() {
   const site = useSite()
   return (
-    <Page>
-      <PageHeader title="Parts">
-        <p className="mt-2 text-slate-500">Everything in your kit, and which projects use it.</p>
-      </PageHeader>
-      <div className="mb-8 max-w-3xl">
+    <Screen scroll dock={<NextUpDock />} testId="parts">
+      <PageHead title="Parts">
+        <p>Everything in your kit, and which projects use it.</p>
+      </PageHead>
+      <div className="mb-10 max-w-3xl">
         <Note>These pictures are AI-made stand-ins. Your real parts can look a little different.</Note>
       </div>
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-14">
         {site.inventory.map((pg) => (
           <section key={pg.page}>
-            <SectionTitle className="mb-5">{pg.page}</SectionTitle>
+            <SectionTitle className="mb-6">{pg.page}</SectionTitle>
             <div className="flex flex-col gap-8">
               {pg.groups.map((g) => (
                 <div key={g.name}>
-                  <h3 className="mb-3 text-lg font-bold text-slate-500">{g.name}</h3>
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+                  <h3 className="mb-4 text-lg font-semibold !text-slate-500">{g.name}</h3>
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-6">
                     {g.items.map((it) => {
                       const bonus = it.usedIn === 'Bonus part'
                       return (
-                        <li key={it.name} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm">
-                          <img src={imageUrl(it.image)} alt="" loading="lazy" className="h-36 w-full object-contain" />
-                          <div className="flex items-baseline justify-between gap-3">
-                            <span className="text-lg font-bold text-navy">{it.name}</span>
-                            <span className="text-lg font-semibold whitespace-nowrap text-slate-500 tabular-nums">×{it.quantity}</span>
+                        <li key={it.name} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgb(15_23_42/0.05),0_10px_28px_rgb(15_23_42/0.06)]">
+                          <div className="grid h-36 place-items-center bg-slate-100">
+                            <img src={imageUrl(it.image)} alt="" loading="lazy" className="h-28 max-w-[70%] object-contain mix-blend-multiply" />
                           </div>
-                          {bonus ? (
-                            <span data-badge="" className="self-start rounded-full border-2 border-dashed border-slate-400 px-3 py-0.5 text-sm font-semibold text-slate-600">
-                              Bonus part
-                            </span>
-                          ) : (
-                            <span className="text-lg text-slate-500">{it.usedIn}</span>
-                          )}
+                          <div className="flex flex-col gap-2 px-6 pt-4 pb-5">
+                            <div className="flex items-baseline justify-between gap-3">
+                              <span className="font-head text-xl font-bold text-ink">{it.name}</span>
+                              <span className="font-semibold whitespace-nowrap text-slate-500 tabular-nums">×{it.quantity}</span>
+                            </div>
+                            {bonus ? (
+                              <span data-badge="" className="self-start rounded-full border-2 border-dashed border-slate-300 px-3 py-0.5 text-[15px] font-semibold text-slate-500">
+                                Bonus part
+                              </span>
+                            ) : (
+                              <span className="text-slate-500">{it.usedIn}</span>
+                            )}
+                          </div>
                         </li>
                       )
                     })}
@@ -49,37 +53,39 @@ export function Parts() {
           </section>
         ))}
       </div>
-    </Page>
+      <PageFoot />
+    </Screen>
   )
 }
 
 export function DebugDetective() {
   const site = useSite()
   return (
-    <Page>
-      <PageHeader title="Debug Detective">
-        <p className="mt-2 text-slate-500">Something not working? Find it here, then try the fix.</p>
-      </PageHeader>
+    <Screen scroll dock={<NextUpDock />} testId="debug">
+      <PageHead title="Debug Detective">
+        <p>Something not working? Find it here, then try the fix.</p>
+      </PageHead>
       <DebugTable rows={site.debugDetective} />
-    </Page>
+      <PageFoot />
+    </Screen>
   )
 }
 
 export function DebugTable({ rows }: { rows: { problem: string; fix: string }[] }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
-      <table className="w-full text-left" data-testid="debug-table">
-        <thead className="bg-slate-50">
+    <div className="overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgb(15_23_42/0.05),0_10px_28px_rgb(15_23_42/0.06)]">
+      <table className="dtable" data-testid="debug-table">
+        <thead>
           <tr>
-            <th className="w-[38%] px-6 py-4 text-lg font-bold text-navy">If this happens…</th>
-            <th className="px-6 py-4 text-lg font-bold text-navy">Try this</th>
+            <th className="w-[38%]">If this happens…</th>
+            <th>Try this</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-t border-line align-top">
-              <td className="px-6 py-4 font-semibold">{r.problem}</td>
-              <td className="px-6 py-4">
+            <tr key={i}>
+              <td>{r.problem}</td>
+              <td>
                 <Rich text={r.fix} />
               </td>
             </tr>
@@ -93,27 +99,30 @@ export function DebugTable({ rows }: { rows: { problem: string; fix: string }[] 
 export function Bonus() {
   const site = useSite()
   return (
-    <Page>
-      <PageHeader title="Bonus">
-        <p className="mt-2 text-slate-500">Done with the projects? These parts are waiting for your own ideas.</p>
-      </PageHeader>
-      <ul className="mb-10 grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
+    <Screen scroll dock={<NextUpDock />} testId="bonus">
+      <PageHead title="Bonus">
+        <p>Done with the projects? These parts are waiting for your own ideas.</p>
+      </PageHead>
+      <ul className="mb-12 grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-8">
         {site.bonusIdeas.map((b) => (
-          <li key={b.title}>
-            <Card className="flex h-full flex-col gap-3">
-              <img src={imageUrl(b.image)} alt="" loading="lazy" className="h-40 w-full object-contain" />
-              <h2 className="text-2xl font-bold text-navy">{b.title}</h2>
-              <p>
+          <li key={b.title} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgb(15_23_42/0.05),0_10px_28px_rgb(15_23_42/0.06)]">
+            <div className="grid h-36 place-items-center bg-slate-100">
+              <img src={imageUrl(b.image)} alt="" loading="lazy" className="h-28 max-w-[70%] object-contain mix-blend-multiply" />
+            </div>
+            <div className="flex flex-col gap-3 px-7 pt-5 pb-7">
+              <h2 className="text-[23px] leading-tight">{b.title}</h2>
+              <p className="text-slate-600">
                 <Rich text={b.text} />
               </p>
-            </Card>
+            </div>
           </li>
         ))}
       </ul>
-      <Card className="max-w-4xl">
+      <section className="card max-w-4xl">
         <SectionTitle className="mb-4">Safety Rules</SectionTitle>
         <CheckList items={site.bonusRules} />
-      </Card>
-    </Page>
+      </section>
+      <PageFoot />
+    </Screen>
   )
 }

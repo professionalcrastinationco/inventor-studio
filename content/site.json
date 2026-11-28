@@ -8,6 +8,17 @@
   "personalLine": "Grey’s Edition. Serial No. 001 of 001: the first one, and the only one.",
   "heroImage": "images/esp32_hero.png"
  },
+ "welcomeDialog": {
+  "title": "Welcome To Inventor Studio, Grey!",
+  "points": [
+   "This is your own guide to the ESP32 kit. It shows you what to build, one step at a time.",
+   "Paper manuals are hard to follow. Here you add one wire at a time, send the code to your board with one button, and get help when something goes wrong.",
+   "It was made just for you, as a birthday present, by Holly & her family. There is only one, and it is yours."
+  ],
+  "help": "Board will not connect? Ask your mom or dad to message Holly’s Dad on WhatsApp and we will fix it together.",
+  "button": "Let’s Go",
+  "aboutLink": "About This App"
+ },
  "beforeYouStart": {
   "forTheInventor": "This guide was written with AI help, and AI can make mistakes. If something doesn’t work, it might be the guide, not you! Finding and fixing mistakes is called debugging. Real engineers do it every day.",
   "forGrownUps": "Nothing here was tested on real hardware yet. ELEGOO’s tutorial for this kit uses Arduino (C++). This guide uses MicroPython instead, so everything runs from this web page with nothing to install. Both are real languages; he can try Arduino later.",

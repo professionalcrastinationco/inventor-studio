@@ -21,14 +21,14 @@ export function Graph() {
   const latest = n ? series[n - 1]! : null
   return (
     <section
-      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-white"
+      className="graphbox"
       aria-label="Graph"
       data-testid="graph"
       data-points={n}
     >
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-line px-4">
-        <h3 data-caption="" className="text-base font-bold text-navy">Graph</h3>
-        {latest !== null && <span className="font-mono text-lg font-semibold text-violet-700 tabular-nums">{fmt(latest)}</span>}
+      <div className="flex h-10 shrink-0 items-center justify-between px-6">
+        <h3 data-caption="" className="text-base font-semibold !text-slate-500">Graph</h3>
+        {latest !== null && <span className="font-mono text-lg font-semibold text-sky-700 tabular-nums">{fmt(latest)}</span>}
       </div>
       <div className="relative min-h-0 flex-1">
         {n === 0 ? (
@@ -43,7 +43,7 @@ export function Graph() {
               <polyline
                 points={points}
                 fill="none"
-                stroke="#7c3aed"
+                stroke="#0284c7"
                 strokeWidth={2.5}
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"

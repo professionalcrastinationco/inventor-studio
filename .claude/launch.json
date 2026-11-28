@@ -1,6 +1,28 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "inventor-studio", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 20030 }
+    {
+      "name": "inventor-studio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 20030
+    },
+    {
+      "name": "mockups",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "20032",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        ".0/MOCKUPS/2026-11-28_kid-redesign"
+      ],
+      "port": 20032
+    }
   ]
 }

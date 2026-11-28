@@ -40,7 +40,8 @@ test('after one visit the whole site works offline', async ({ page, context }) =
   await page.goto('/#/project/06-reaction-race/build')
   const map = page.getByTestId('wiremap')
   await expect(map.locator('svg')).toBeVisible()
-  await expect(page.getByTestId('wire-step')).toContainText('Wire 1 of')
+  await expect(page.getByTestId('wire-sentence')).toContainText('D13')
+  await expect(page.getByTestId('wire-list').locator('li').first()).toHaveAttribute('aria-current', 'step')
   const hrefs = await map.locator('image').evaluateAll((els) => els.map((e) => e.getAttribute('href')!))
   expect(hrefs.length).toBeGreaterThan(0)
   const widths = await page.evaluate(
@@ -63,6 +64,22 @@ test('after one visit the whole site works offline', async ({ page, context }) =
   // Code tab: CodeMirror (a lazy chunk) and the project's code
   await page.goto('/#/project/06-reaction-race/code')
   await expect(page.getByTestId('code-view')).toContainText('Pin(')
+
+  // The three self-hosted fonts load offline (no font CDN anywhere)
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all(['800 40px "Outfit Variable"', '400 20px "Inter Variable"', '400 20px "JetBrains Mono Variable"'].map((f) => document.fonts.load(f)))
+    const cached: string[] = []
+    for (const name of await caches.keys()) for (const req of await (await caches.open(name)).keys()) if (req.url.endsWith('.woff2')) cached.push(req.url)
+    return {
+      outfit: document.fonts.check('800 40px "Outfit Variable"'),
+      inter: document.fonts.check('400 20px "Inter Variable"'),
+      mono: document.fonts.check('400 20px "JetBrains Mono Variable"'),
+      cached: ['outfit-latin-wght', 'inter-latin-wght', 'jetbrains-mono-latin-wght'].map((n) => cached.some((u) => u.includes(n))),
+    }
+  })
+  expect(fonts.outfit && fonts.inter && fonts.mono, 'fonts load offline').toBe(true)
+  expect(fonts.cached, 'Outfit, Inter and JetBrains Mono woff2 are precached').toEqual([true, true, true])
 
   // A C3 board's Code tab too (all four boards are cached)
   await page.goto('/?board=esp32c3#/project/02-traffic-light/code')

@@ -1,22 +1,25 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
-  CpuIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  CubeIcon,
   DetectiveIcon,
   FlagIcon,
   GiftIcon,
   HouseIcon,
   ListIcon,
-  PackageIcon,
-  RocketIcon,
+  RocketLaunchIcon,
   XIcon,
   type Icon,
 } from '@phosphor-icons/react'
 import { href, type Route } from '../lib/router'
-import { resetProgress } from '../state/progress'
+import { forgetWelcome, useWelcome } from '../lib/welcome'
+import { resetProgress, useProgress } from '../state/progress'
 import { useProfile } from '../state/profile'
-import { AiPill, InlineConfirm } from './ui'
+import { useProjects, useSite } from '../state/content'
+import { AiPill, InlineConfirm, LinkButton, Logo } from './ui'
 import { BoardStatus } from './BoardStatus'
-import { useSite } from '../state/content'
+import { WelcomeDialog } from './WelcomeDialog'
 
 interface NavItem {
   label: string
@@ -26,54 +29,49 @@ interface NavItem {
   color: string
 }
 
-// Icon colours run in rainbow order, top to bottom.
+// Icon colours run in rainbow order, left to right (no purple).
 const NAV: NavItem[] = [
-  { label: 'Home', route: { name: 'home' }, match: ['home'], icon: HouseIcon, color: 'text-red-500' },
-  { label: 'Start Here', route: { name: 'start', step: 1 }, match: ['start'], icon: FlagIcon, color: 'text-orange-500' },
-  { label: 'Projects', route: { name: 'projects' }, match: ['projects', 'project'], icon: RocketIcon, color: 'text-amber-500' },
-  { label: 'Parts', route: { name: 'parts' }, match: ['parts'], icon: PackageIcon, color: 'text-emerald-600' },
-  { label: 'Debug Detective', route: { name: 'debug' }, match: ['debug'], icon: DetectiveIcon, color: 'text-sky-600' },
-  { label: 'Bonus', route: { name: 'bonus' }, match: ['bonus'], icon: GiftIcon, color: 'text-violet-600' },
+  { label: 'Home', route: { name: 'home' }, match: ['home'], icon: HouseIcon, color: '#E11D48' },
+  { label: 'Start Here', route: { name: 'start', step: 1 }, match: ['start'], icon: FlagIcon, color: '#EA580C' },
+  { label: 'Projects', route: { name: 'projects' }, match: ['projects', 'project'], icon: RocketLaunchIcon, color: '#D97706' },
+  { label: 'Parts', route: { name: 'parts' }, match: ['parts'], icon: CubeIcon, color: '#059669' },
+  { label: 'Debug Detective', route: { name: 'debug' }, match: ['debug'], icon: DetectiveIcon, color: '#0284C7' },
+  { label: 'Bonus', route: { name: 'bonus' }, match: ['bonus'], icon: GiftIcon, color: '#2563EB' },
 ]
 
-function NavList({ route, onPick }: { route: Route; onPick?: () => void }) {
+function NavLinks({ route, onPick }: { route: Route; onPick?: () => void }) {
   return (
-    <nav aria-label="Main" className="flex flex-col gap-0.5">
+    <ul>
       {NAV.map((item) => {
         const active = item.match.includes(route.name)
         const I = item.icon
         return (
-          <a
-            key={item.label}
-            href={href(item.route)}
-            onClick={onPick}
-            aria-current={active ? 'page' : undefined}
-            className={`flex min-h-12 items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-lg font-semibold no-underline transition-colors ${
-              active ? 'bg-violet-50 text-violet-800 ring-1 ring-violet-200' : 'text-ink hover:bg-slate-100'
-            }`}
-          >
-            <I weight={active ? 'fill' : 'duotone'} className={`size-6 shrink-0 ${active ? 'text-violet-600' : item.color}`} />
-            {item.label}
-          </a>
+          <li key={item.label}>
+            <a href={href(item.route)} onClick={onPick} aria-current={active ? 'page' : undefined}>
+              <I weight="fill" style={{ color: item.color }} />
+              {item.label}
+            </a>
+          </li>
         )
       })}
-    </nav>
+    </ul>
   )
 }
 
+/** "Reset my progress": a small link with an in-page confirm that floats above it. */
 export function ResetProgressLink() {
   const [asking, setAsking] = useState(false)
   const [done, setDone] = useState(false)
   return (
-    <div className="relative">
+    <span className="relative inline-flex">
       {asking && (
-        // Floats over the corner, so the slim sidebar never grows or scrolls.
-        <div className="absolute bottom-0 left-0 z-50 w-80 rounded-xl bg-white shadow-xl">
+        <div className="absolute bottom-full left-0 z-50 mb-2 w-[22rem] rounded-[20px] bg-white p-5 shadow-[0_2px_6px_rgb(15_23_42/0.08),0_20px_44px_rgb(15_23_42/0.16)]">
           <InlineConfirm
             question="Start over? This clears Start Here, ticked wires and finished projects."
             yesLabel="Reset"
             onYes={() => {
               resetProgress()
+              forgetWelcome()
               setAsking(false)
               setDone(true)
             }}
@@ -81,138 +79,230 @@ export function ResetProgressLink() {
           />
         </div>
       )}
-      <ResetButton
-        done={done}
+      <button
+        type="button"
         onClick={() => {
           setDone(false)
           setAsking(true)
         }}
-      />
-    </div>
-  )
-}
-
-function ResetButton({ done, onClick }: { done: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-testid="reset-progress"
-      className="min-h-9 text-left text-sm text-slate-500 underline underline-offset-4 hover:text-ink"
-    >
-      {done ? 'Progress cleared. Reset my progress' : 'Reset my progress'}
-    </button>
+        data-testid="reset-progress"
+        className="smalllink"
+      >
+        {done ? 'Progress cleared. Reset my progress' : 'Reset my progress'}
+      </button>
+    </span>
   )
 }
 
 function BoardLine() {
   const profile = useProfile()
   if (!profile) return null
-  return <p data-caption="" className="text-sm text-slate-500">Guide for: {profile.name}</p>
+  return <span data-caption="">Guide for: {profile.name}</span>
 }
 
 /** The small "Board setup" link (brief: Set Up My Board, later under a small link). */
 function BoardSetupLink() {
   return (
-    <a href={href({ name: 'start', step: 3 })} className="inline-flex min-h-9 items-center text-sm text-slate-500 underline underline-offset-4 hover:text-ink" data-testid="board-setup-link">
+    <a href={href({ name: 'start', step: 3 })} className="smalllink" data-testid="board-setup-link">
       Board setup
     </a>
   )
 }
 
-function Brand() {
-  const site = useSite()
+/** Quiet footer at the end of the scrolling pages (and inside the narrow menu). */
+export function PageFoot() {
   return (
-    <a href="#/" className="flex min-h-12 items-center gap-2.5 whitespace-nowrap text-xl font-extrabold text-navy no-underline">
-      <CpuIcon weight="duotone" className="size-8 text-violet-600" />
-      {site.appName}
-    </a>
+    <footer className="pagefoot" data-testid="page-foot">
+      <BoardLine />
+      <BoardSetupLink />
+      <ResetProgressLink />
+    </footer>
+  )
+}
+
+function TopBar({ route }: { route: Route }) {
+  const site = useSite()
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => setMenuOpen(false), [route.name])
+  // board messages show in the Code step's own bar there, so not twice
+  const onCode = route.name === 'project' && route.tab === 'code'
+  return (
+    <header className="topbar">
+      <a href="#/" className="logo" aria-label={site.appName}>
+        <Logo />
+        <span className="lname">{site.appName}</span>
+      </a>
+      <nav aria-label="Main" className="topnav">
+        <NavLinks route={route} />
+      </nav>
+      <BoardStatus showMessage={!onCode} />
+      <button
+        type="button"
+        className="btn menubtn"
+        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((o) => !o)}
+      >
+        {menuOpen ? <XIcon weight="bold" /> : <ListIcon weight="bold" />}
+      </button>
+      {menuOpen && (
+        <nav aria-label="Menu" className="menupanel" data-testid="menu-panel">
+          <NavLinks route={route} onPick={() => setMenuOpen(false)} />
+          <PageFoot />
+        </nav>
+      )}
+    </header>
   )
 }
 
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const { open } = useWelcome()
   return (
-    <div className="flex h-full">
-      {/* Wide screens: slim left sidebar */}
-      <aside className="no-print hidden h-full w-60 shrink-0 flex-col gap-4 border-r border-line bg-white px-4 py-4 lg:flex">
-        <Brand />
-        <BoardStatus layout="stack" />
-        <NavList route={route} />
-        <div className="mt-auto flex flex-col gap-1">
-          <BoardLine />
-          <BoardSetupLink />
-          <ResetProgressLink />
-        </div>
-      </aside>
+    <>
+      <div className="app no-print" inert={open}>
+        <TopBar route={route} />
+        {children}
+      </div>
+      {open && <WelcomeDialog />}
+    </>
+  )
+}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Narrow screens: top bar */}
-        <header className="no-print border-b border-line bg-white px-4 py-2 lg:hidden">
-          <div className="flex items-center gap-3">
-            <Brand />
-            <div className="ml-auto">
-              <BoardStatus layout="row" />
-            </div>
-            <button
-              type="button"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMenuOpen((o) => !o)}
-              className="flex size-12 items-center justify-center rounded-xl border-2 border-slate-300"
-            >
-              {menuOpen ? <XIcon className="size-6" /> : <ListIcon className="size-6" />}
-            </button>
-          </div>
-          {menuOpen && (
-            <div className="pt-2 pb-3">
-              <NavList route={route} onPick={() => setMenuOpen(false)} />
-            </div>
-          )}
-        </header>
-
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto">
-          {children}
-          <footer className="no-print flex flex-col gap-2 border-t border-line px-6 py-4 lg:hidden">
-            <BoardLine />
-            <BoardSetupLink />
-            <ResetProgressLink />
-          </footer>
+/**
+ * One screen: optional trail rail on the left, the page in the middle, and the
+ * floating next-step bar (dock) at the bottom.
+ */
+export function Screen({
+  rail,
+  dock,
+  children,
+  scroll = false,
+  slim = false,
+  testId,
+}: {
+  rail?: ReactNode
+  dock?: ReactNode
+  children: ReactNode
+  scroll?: boolean
+  slim?: boolean
+  testId?: string
+}) {
+  return (
+    <div className={`frame ${rail ? 'has-rail' : ''} ${slim ? 'slim' : ''}`} data-testid={testId}>
+      {rail}
+      <div className={`col ${dock ? '' : 'no-dock'}`}>
+        <main id="main" className={`content ${scroll ? 'scroll' : ''}`}>
+          {scroll ? <div className="in">{children}</div> : children}
         </main>
+        {dock}
       </div>
     </div>
   )
 }
 
-/** Page header with the AI pill on the right (the pill is on every page). */
-export function PageHeader({
-  eyebrow,
-  title,
-  children,
-  compact = false,
+/** The floating bar: the sentence for this moment and its buttons. */
+export function Dock({
+  kick,
+  kickTone,
+  kickIcon,
+  line,
+  body,
+  small = false,
+  sub,
+  actions,
+  fixed = false,
+  testId,
+  sayTestId,
+  role,
 }: {
-  eyebrow?: ReactNode
-  title: ReactNode
-  children?: ReactNode
-  compact?: boolean
+  kick?: ReactNode
+  kickTone?: 'ok' | 'bad'
+  kickIcon?: ReactNode
+  line?: ReactNode
+  /** free-form words (used instead of line) */
+  body?: ReactNode
+  small?: boolean
+  sub?: ReactNode
+  actions?: ReactNode
+  fixed?: boolean
+  testId?: string
+  sayTestId?: string
+  role?: string
 }) {
-  const site = useSite()
   return (
-    <header className={compact ? '' : 'mb-8'}>
-      <div className="flex flex-wrap items-start gap-x-6 gap-y-2">
-        <div className="min-w-0 flex-1">
-          {eyebrow && <p data-caption="" className="text-base font-bold tracking-wide text-violet-700 uppercase">{eyebrow}</p>}
-          <h1 className={`${compact ? 'text-3xl' : 'text-4xl'} font-extrabold text-navy`}>{title}</h1>
-        </div>
-        <div className="no-print pt-1">
-          <AiPill text={site.aiNote} />
-        </div>
+    <footer className={`dock ${fixed ? 'steady' : ''}`} data-testid={testId ?? 'dock'}>
+      <div className="say" data-testid={sayTestId} role={role} aria-live="polite">
+        {kick && (
+          <p className={`kick ${kickTone ?? ''}`}>
+            {kickIcon}
+            {kick}
+          </p>
+        )}
+        {line && <div className={`dline ${small ? 'sm' : ''}`}>{line}</div>}
+        {body}
+        {sub && <div className="dsub">{sub}</div>}
       </div>
-      {children}
-    </header>
+      {actions && <div className="acts">{actions}</div>}
+    </footer>
   )
 }
 
-/** Standard page width + padding. */
-export function Page({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 ${className}`}>{children}</div>
+/** Home, Projects, Parts, Debug Detective, Bonus: "Next Up" and the one orange button. */
+export function NextUpDock() {
+  const progress = useProgress()
+  const { projects } = useProjects()
+  if (!projects) return <Dock line="" />
+  const next = projects.find((p) => !progress.projectsDone.includes(p.slug))
+  if (!progress.startHereDone)
+    return (
+      <Dock
+        kick="Next Up"
+        line="Do Start Here once, with a grown-up."
+        actions={
+          <LinkButton href={href({ name: 'start', step: 1 })} variant="go">
+            <FlagIcon weight="fill" />
+            Start Here
+          </LinkButton>
+        }
+      />
+    )
+  if (next)
+    return (
+      <Dock
+        kick="Next Up"
+        line={`Project ${next.number}: ${next.title}`}
+        actions={
+          <LinkButton href={href({ name: 'project', slug: next.slug, tab: 'gather' })} variant="go">
+            Continue: Project {next.number}
+            <ArrowRightIcon weight="bold" />
+          </LinkButton>
+        }
+      />
+    )
+  return (
+    <Dock
+      kick="All Done"
+      kickTone="ok"
+      kickIcon={<CheckIcon weight="bold" />}
+      line={`All ${projects.length} projects done!`}
+      actions={
+        <LinkButton href={href({ name: 'bonus' })} variant="go">
+          Bonus Ideas
+          <ArrowRightIcon weight="bold" />
+        </LinkButton>
+      }
+    />
+  )
+}
+
+/** Title row of a scrolling page, with the AI pill at its right end. */
+export function PageHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
+  const site = useSite()
+  return (
+    <header className="pagehead">
+      <h1>{title}</h1>
+      {children}
+      <AiPill text={site.aiNote} />
+    </header>
+  )
 }

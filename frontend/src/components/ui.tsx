@@ -1,40 +1,32 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { CheckCircleIcon, CheckIcon, InfoIcon, PlugIcon, XCircleIcon } from '@phosphor-icons/react'
 import { NO_SERIAL_MESSAGE, serialSupported, useConnection } from '../state/connection'
-import { Rich } from '../lib/text'
+import { keepTogether, Rich } from '../lib/text'
 import { href } from '../lib/router'
 
-type Variant = 'violet' | 'emerald' | 'plain' | 'quiet' | 'red'
-type Size = 'sm' | 'md' | 'lg' | 'xl'
+/**
+ * go    = the ONE solid orange "do this now" button on a screen
+ * plain = white button
+ * quiet = no box until hover (secondary actions, tucked away)
+ * red   = a destructive confirm
+ */
+export type Variant = 'go' | 'plain' | 'quiet' | 'red'
 
 const VARIANTS: Record<Variant, string> = {
-  violet: 'bg-violet-600 text-white hover:bg-violet-700 disabled:bg-slate-300 disabled:text-slate-500',
-  emerald: 'bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500',
-  red: 'bg-red-600 text-white hover:bg-red-700',
-  plain:
-    'bg-white text-ink border-2 border-slate-300 hover:border-slate-400 hover:bg-slate-50 disabled:text-slate-400 disabled:border-slate-200 disabled:bg-slate-50',
-  quiet: 'bg-transparent text-slate-600 hover:text-ink underline-offset-4 hover:underline',
-}
-const SIZES: Record<Size, string> = {
-  sm: 'min-h-12 px-4 text-lg',
-  md: 'min-h-12 px-5 text-lg',
-  lg: 'min-h-14 px-6 text-xl',
-  xl: 'min-h-16 px-8 text-2xl',
+  go: 'btn btn-go',
+  plain: 'btn',
+  quiet: 'btn btn-quiet',
+  red: 'btn btn-red',
 }
 
 export function Button({
   variant = 'plain',
-  size = 'md',
   className = '',
   children,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
-    <button
-      type="button"
-      {...rest}
-      className={`inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
-    >
+    <button type="button" {...rest} className={`${VARIANTS[variant]} ${className}`}>
       {children}
     </button>
   )
@@ -43,75 +35,58 @@ export function Button({
 export function LinkButton({
   href,
   variant = 'plain',
-  size = 'md',
   className = '',
   children,
+  testId,
 }: {
   href: string
   variant?: Variant
-  size?: Size
   className?: string
   children: ReactNode
+  testId?: string
 }) {
   return (
-    <a
-      href={href}
-      className={`inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold no-underline transition-colors ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
-    >
+    <a href={href} className={`${VARIANTS[variant]} ${className}`} data-testid={testId}>
       {children}
     </a>
   )
 }
 
-/** "Debug Detective" text link. The brief: every error banner links to it. */
+/** "Debug Detective" text link. The brief: every error message links to it. */
 export function DebugDetectiveLink({ testId, className = '' }: { testId: string; className?: string }) {
   return (
-    <a
-      href={href({ name: 'debug' })}
-      className={`font-semibold whitespace-nowrap underline underline-offset-4 ${className}`}
-      data-testid={testId}
-    >
+    <a href={href({ name: 'debug' })} className={`text-link ${className}`} data-testid={testId}>
       Debug Detective
     </a>
   )
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-white p-6 shadow-sm ${className}`}>{children}</div>
+  return <div className={`card ${className}`}>{children}</div>
 }
 
-const PILL_TONES = {
-  slate: 'bg-slate-100 text-slate-700 border-slate-200',
-  violet: 'bg-violet-50 text-violet-700 border-violet-200',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  amber: 'bg-amber-50 text-amber-800 border-amber-300',
-  sky: 'bg-sky-50 text-sky-700 border-sky-200',
-  orange: 'bg-orange-50 text-orange-700 border-orange-200',
-  pink: 'bg-pink-50 text-pink-700 border-pink-200',
-}
-export type PillTone = keyof typeof PILL_TONES
-
-export function Pill({ tone = 'slate', children, className = '' }: { tone?: PillTone; children: ReactNode; className?: string }) {
+/** Small label pill (not clickable). Exempt from the 18px rule as a badge. */
+export function Pill({ children, className = '', tone = 'slate' }: { children: ReactNode; className?: string; tone?: 'slate' | 'amber' | 'emerald' }) {
+  const t = {
+    slate: 'bg-slate-100 text-slate-600',
+    amber: 'bg-amber-50 text-amber-800 border-2 border-amber-400',
+    emerald: 'bg-emerald-50 text-emerald-700',
+  }[tone]
   return (
-    <span
-      data-badge=""
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-0.5 text-sm font-semibold ${PILL_TONES[tone]} ${className}`}
-    >
+    <span data-badge="" className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[15px] font-semibold ${t} ${className}`}>
       {children}
     </span>
   )
 }
 
-export const levelTone = (level: number): PillTone => (level <= 1 ? 'emerald' : level === 2 ? 'sky' : 'orange')
-
 /** One ✓ (ok) or ✗ (warning) row. */
 export function CheckRow({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
-    <li className="flex items-start gap-3">
+    <li>
       {ok ? (
-        <CheckCircleIcon weight="fill" className="mt-0.5 size-7 shrink-0 text-emerald-600" aria-label="Do" />
+        <CheckCircleIcon weight="fill" className="text-emerald-600" aria-label="Do" />
       ) : (
-        <XCircleIcon weight="fill" className="mt-0.5 size-7 shrink-0 text-red-600" aria-label="Don't" />
+        <XCircleIcon weight="fill" className="text-red-600" aria-label="Don't" />
       )}
       <span className={ok ? '' : 'font-semibold text-red-700'}>{children}</span>
     </li>
@@ -120,10 +95,10 @@ export function CheckRow({ ok, children }: { ok: boolean; children: ReactNode })
 
 export function CheckList({ items }: { items: { text: string; ok: boolean }[] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="checks">
       {items.map((c, i) => (
         <CheckRow key={i} ok={c.ok}>
-          <Rich text={c.text} />
+          <Rich text={keepTogether(c.text)} />
         </CheckRow>
       ))}
     </ul>
@@ -133,8 +108,8 @@ export function CheckList({ items }: { items: { text: string; ok: boolean }[] })
 /** The green "You should see:" check. */
 export function YouShouldSee({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border-2 border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-900">
-      <CheckIcon weight="bold" className="mt-1 size-6 shrink-0 text-emerald-600" />
+    <div className="see" data-testid="you-should-see">
+      <CheckIcon weight="bold" />
       <p>
         <span className="font-bold">You should see: </span>
         {children}
@@ -144,42 +119,32 @@ export function YouShouldSee({ children }: { children: ReactNode }) {
 }
 
 export function Note({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'red' }) {
-  const cls = tone === 'red' ? 'border-red-200 bg-red-50 text-red-800' : 'border-slate-200 bg-slate-50 text-slate-700'
   return (
-    <div className={`flex items-start gap-3 rounded-xl border px-5 py-4 ${cls}`}>
-      <InfoIcon className="mt-1 size-6 shrink-0" />
+    <div className={`notebox ${tone === 'red' ? 'bad' : ''}`}>
+      {tone === 'red' ? <XCircleIcon weight="fill" /> : <InfoIcon weight="bold" />}
       <div>{children}</div>
     </div>
   )
 }
 
 /** Amber outlined "AI-written ..." pill. */
-export function AiPill({ text, compact = false }: { text: string; compact?: boolean }) {
+export function AiPill({ text, className = '' }: { text: string; className?: string }) {
   return (
-    <span
-      data-testid="ai-pill"
-      data-badge=""
-      className={`inline-flex items-center whitespace-nowrap rounded-full border-2 border-amber-400 bg-white px-3 text-sm font-semibold text-amber-800 ${compact ? 'py-0.5' : 'py-1'}`}
-    >
+    <span data-testid="ai-pill" data-badge="" className={`ai-pill ${className}`}>
       {text}
     </span>
   )
 }
 
-/** Grey "Not connected" / green "Connected" (· chip) status chip. */
+/** Grey "Not connected" / green "Connected" (· chip) status. */
 export function StatusChip() {
   const { status, chipLabel } = useConnection()
   const connected = status === 'connected'
+  const text = connected ? `Connected${chipLabel ? ` · ${chipLabel}` : ''}` : 'Not connected'
   return (
-    <span
-      data-testid="status-chip"
-      data-badge=""
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[15px] font-semibold ${
-        connected ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-300 bg-slate-100 text-slate-600'
-      }`}
-    >
-      <span className={`size-2.5 shrink-0 rounded-full ${connected ? 'bg-emerald-600' : 'bg-slate-400'}`} />
-      {connected ? `Connected${chipLabel ? ` · ${chipLabel}` : ''}` : 'Not connected'}
+    <span data-testid="status-chip" data-badge="" data-on={connected || undefined} className={`status ${connected ? 'on' : ''}`} title={text}>
+      <span className="dot" />
+      <span className="stext">{text}</span>
     </span>
   )
 }
@@ -188,8 +153,8 @@ export function StatusChip() {
 export function NoSerialNotice() {
   if (serialSupported()) return null
   return (
-    <div data-testid="no-serial" className="flex items-start gap-3 rounded-xl border-2 border-slate-300 bg-slate-50 px-5 py-4 text-slate-700">
-      <PlugIcon className="mt-1 size-6 shrink-0" />
+    <div data-testid="no-serial" className="notebox">
+      <PlugIcon weight="bold" />
       <p className="font-semibold">{NO_SERIAL_MESSAGE}</p>
     </div>
   )
@@ -208,8 +173,8 @@ export function InlineConfirm({
   onNo: () => void
 }) {
   return (
-    <div role="alertdialog" aria-label={question} className="flex flex-col gap-3 rounded-xl border-2 border-red-200 bg-red-50 p-4">
-      <p className="font-semibold text-red-800">{question}</p>
+    <div role="alertdialog" aria-label={question} className="flex flex-col gap-4">
+      <p className="text-[18px] font-semibold text-ink">{question}</p>
       <div className="flex flex-wrap gap-3">
         <Button variant="red" onClick={onYes}>
           {yesLabel}
@@ -221,13 +186,38 @@ export function InlineConfirm({
 }
 
 export function SectionTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <h2 className={`text-2xl font-bold text-navy ${className}`}>{children}</h2>
+  return <h2 className={`text-[26px] leading-tight font-bold ${className}`}>{children}</h2>
 }
 
+/** Loading: the logo as a spinner. */
 export function Spinner() {
   return (
-    <div className="flex h-full min-h-64 items-center justify-center">
-      <div className="size-12 animate-spin rounded-full border-4 border-violet-200 border-t-violet-600" aria-label="Loading" />
+    <div className="flex h-full min-h-64 items-center justify-center" aria-label="Loading">
+      <Logo className="size-14 animate-spin [animation-duration:1.6s]" />
     </div>
+  )
+}
+
+/** The little robot board from design D. */
+export function Logo({ className = '' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 68 68" aria-hidden="true">
+      <rect x="33" y="8" width="3" height="8" fill="#475569" />
+      <circle cx="34.5" cy="7" r="4.5" fill="#EA580C" />
+      {[24, 33, 42, 51].map((y) => (
+        <g key={y}>
+          <rect x="5" y={y} width="9" height="5" rx="2.5" fill="#FBBF24" />
+          <rect x="54" y={y} width="9" height="5" rx="2.5" fill="#FBBF24" />
+        </g>
+      ))}
+      <rect x="11" y="15" width="46" height="46" rx="12" fill="#1E293B" />
+      <rect x="17" y="22" width="34" height="27" rx="9" fill="#0F172A" />
+      <circle cx="26" cy="33" r="4.6" fill="#FDE68A" />
+      <circle cx="42" cy="33" r="4.6" fill="#FDE68A" />
+      <circle cx="27" cy="32" r="1.6" fill="#0F172A" />
+      <circle cx="43" cy="32" r="1.6" fill="#0F172A" />
+      <path d="M27 42 q7 5 14 0" stroke="#FDE68A" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <circle cx="18" cy="56" r="2.2" fill="#EA580C" />
+    </svg>
   )
 }

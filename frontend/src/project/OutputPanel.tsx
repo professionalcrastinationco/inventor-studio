@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { TrashIcon } from '@phosphor-icons/react'
+import { Button } from '../components/ui'
 import { boardOutput, useBoardOutput } from '../state/boardSession'
 
-/** Dark navy Output panel: monospace, auto-scroll, last ~500 lines, Clear. */
-export function OutputPanel() {
+/** Output: light monospace text, auto-scroll, last ~500 lines, Clear. Stop and Show Graph sit in its quiet footer. */
+export function OutputPanel({ graph, foot }: { graph?: ReactNode; foot: ReactNode }) {
   const { lines } = useBoardOutput()
   const box = useRef<HTMLPreElement>(null)
   useLayoutEffect(() => {
@@ -11,28 +12,21 @@ export function OutputPanel() {
     if (el) el.scrollTop = el.scrollHeight
   })
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-navy" aria-label="Output">
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-slate-700 pl-4">
-        <h3 data-caption="" className="text-base font-bold tracking-wide text-slate-100">
-          Output
-        </h3>
-        <button
-          type="button"
-          onClick={() => boardOutput.clear()}
-          className="flex h-12 min-w-28 items-center justify-center gap-1.5 px-4 text-lg font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
-          data-testid="output-clear"
-        >
-          <TrashIcon weight="bold" className="size-5" />
+    <section className="panel outpanel" aria-label="Output">
+      <div className="phead">
+        <h2>Output</h2>
+        <Button variant="quiet" onClick={() => boardOutput.clear()} data-testid="output-clear">
+          <TrashIcon weight="bold" />
           Clear
-        </button>
+        </Button>
       </div>
-      <pre
-        ref={box}
-        data-testid="output"
-        className="min-h-0 flex-1 overflow-y-auto px-4 py-1.5 font-mono text-base leading-snug whitespace-pre-wrap text-slate-200"
-      >
-        {lines.join('\n')}
-      </pre>
+      <div className="outbody">
+        <pre ref={box} data-testid="output" className="outtext" data-empty="What your board prints shows up here.">
+          {lines.join('\n')}
+        </pre>
+        {graph}
+      </div>
+      <div className="pfoot">{foot}</div>
     </section>
   )
 }

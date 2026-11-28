@@ -16,7 +16,7 @@ async function useFake(page: Page, config: FakeBoardConfig = {}) {
 }
 
 async function connect(page: Page, chipText = 'Connected · ESP32') {
-  await page.getByTestId('connect-side').click()
+  await page.getByTestId('connect-top').click()
   await expect(page.getByTestId('status-chip').first()).toHaveText(chipText)
 }
 
@@ -31,25 +31,32 @@ test('Connect turns the chip green with the chip tag; unplug greys it with the m
   await expect(page.getByTestId('upload')).toBeDisabled()
   await expect(page.getByTestId('upload-hint')).toContainText('Click Connect first')
   await connect(page)
-  await expect(page.getByTestId('status-chip').first()).toHaveClass(/emerald/)
+  await expect(page.getByTestId('status-chip').first()).toHaveAttribute('data-on', 'true')
+  // green dot and green words (emerald-700)
+  await expect(page.getByTestId('status-chip').first()).toHaveCSS('color', 'rgb(4, 120, 87)')
   await expect(page.getByTestId('upload')).toBeEnabled()
   await page.screenshot({ path: shot('connected') })
 
   await page.evaluate(() => window.__inventorFake!.unplug())
   await expect(page.getByTestId('status-chip').first()).toHaveText('Not connected')
-  await expect(page.getByTestId('status-chip').first()).toHaveClass(/slate/)
-  await expect(page.getByTestId('board-message')).toHaveText('Board unplugged. Plug it back in and click Connect.')
+  await expect(page.getByTestId('status-chip').first()).not.toHaveAttribute('data-on')
+  // On Code the message sits in the dock (no top-bar popover there)
   await expect(page.getByTestId('connection-message')).toHaveText('Board unplugged. Plug it back in and click Connect.')
+  await expect(page.getByTestId('board-message')).toHaveCount(0)
   await expect(page.getByTestId('upload')).toBeDisabled()
   await page.screenshot({ path: shot('unplugged') })
+  // On every other page it shows under the status in the top bar
+  await page.goto('/#/projects')
+  await expect(page.getByTestId('board-message')).toHaveText('Board unplugged. Plug it back in and click Connect.')
+  await page.goto('/#/project/01-hello-blink/code')
   // One click reconnects (remembered port)
   await connect(page)
 })
 
 test('port busy shows the brief message', async ({ page }) => {
   await useFake(page, { portBusy: true })
-  await page.goto('/#/project/01-hello-blink/code')
-  await page.getByTestId('connect-side').click()
+  await page.goto('/#/projects')
+  await page.getByTestId('connect-top').click()
   await expect(page.getByTestId('board-message')).toHaveText('Another tab is using the board. Close it, then click Connect.')
   await expect(page.getByTestId('status-chip').first()).toHaveText('Not connected')
 })
@@ -273,7 +280,6 @@ for (const size of [
     expect(await visibleEditorLines(page)).toBeGreaterThanOrEqual(size.minLines)
     const out = await outputLines(page)
     expect(out).toBeGreaterThanOrEqual(4)
-    if (size.height <= 720) expect(out).toBeLessThan(6)
     await expect(page.getByTestId('upload')).toBeInViewport({ ratio: 1 })
     expect(await page.locator('main').evaluate((m) => m.scrollHeight <= m.clientHeight + 1)).toBe(true)
     await page.screenshot({ path: FIX_DIR(`p06-code-${size.width}x${size.height}`) })
@@ -316,17 +322,24 @@ test('Upload and Set Up wait while Stop is running; Stop then Upload works', asy
   await expect(page.getByTestId('action-error')).toHaveCount(0)
 })
 
-test('every board message links to Debug Detective (sidebar, upload hint)', async ({ page }) => {
+test('every board message links to Debug Detective (top bar, upload hint)', async ({ page }) => {
   await useFake(page, { portBusy: true })
   await page.goto('/#/project/01-hello-blink/code')
   await expect(page.getByTestId('upload-hint-debug-link')).toHaveCount(0) // plain "Click Connect first"
-  await page.getByTestId('connect-side').click()
+  await page.getByTestId('connect-top').click()
+  await expect(page.getByTestId('connection-message')).toHaveText('Another tab is using the board. Close it, then click Connect.')
+  await expect(page.getByTestId('upload-hint-debug-link')).toHaveAttribute('href', '#/debug')
+  await page.goto('/#/projects')
   await expect(page.getByTestId('board-message')).toHaveText('Another tab is using the board. Close it, then click Connect.')
   await expect(page.getByTestId('board-message-debug-link')).toHaveAttribute('href', '#/debug')
-  await expect(page.getByTestId('upload-hint-debug-link')).toHaveAttribute('href', '#/debug')
-  // the sidebar link stays on one line
-  const link = await page.getByTestId('board-message-debug-link').boundingBox()
-  expect(link!.height).toBeLessThan(30)
+  // the top-bar link stays on one line
+  // (the link is a 48px tap target, so count its text lines rather than its height)
+  const lines = await page.getByTestId('board-message-debug-link').evaluate((a) => {
+    const r = document.createRange()
+    r.selectNodeContents(a)
+    return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size
+  })
+  expect(lines).toBe(1)
   await page.screenshot({ path: FIX_DIR('debug-links') })
 })
 

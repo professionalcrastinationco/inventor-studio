@@ -11,6 +11,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     headless: true,
+    // The welcome dialog opens on a first visit. Every spec starts as a returning visitor,
+    // except the welcome tests in design.spec, which clear this.
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'inventor-studio:welcome-seen', value: '1' }] }] },
     viewport: { width: 1280, height: 720 },
     trace: 'retain-on-failure',
   },

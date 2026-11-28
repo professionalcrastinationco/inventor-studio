@@ -11,11 +11,14 @@ export function WiringMap({
   activeNet,
   className = '',
   testId = 'wiremap',
+  fit = false,
 }: {
   mapPath: string
   activeNet: string | null
   className?: string
   testId?: string
+  /** Crop the drawing to what is actually drawn, so a small map fills its panel. */
+  fit?: boolean
 }) {
   const { text, error } = useContentText(mapPath)
   const host = useRef<HTMLDivElement>(null)
@@ -25,8 +28,18 @@ export function WiringMap({
     const el = host.current
     if (!el) return
     el.replaceChildren()
-    if (svg) el.appendChild(svg)
-  }, [svg])
+    if (!svg) return
+    el.appendChild(svg)
+    if (fit) {
+      try {
+        const b = svg.getBBox()
+        const pad = 12
+        if (b.width > 0 && b.height > 0) svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`)
+      } catch {
+        /* not rendered yet: keep the file's own viewBox */
+      }
+    }
+  }, [svg, fit])
 
   useEffect(() => {
     if (!svg) return
@@ -47,7 +60,7 @@ export function WiringMap({
       {error && <p className="absolute inset-0 flex items-center justify-center text-red-700">Could not load the map.</p>}
       {!svg && !error && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="size-10 animate-spin rounded-full border-4 border-violet-200 border-t-violet-600" />
+          <div className="size-10 animate-spin rounded-full border-4 border-slate-200 border-t-orange-600" />
         </div>
       )}
     </div>

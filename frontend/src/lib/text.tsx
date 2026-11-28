@@ -22,6 +22,16 @@ export function Rich({ text }: { text: string }): ReactNode {
 /** Strip **bold** markers, for plain strings (aria labels etc). */
 export const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, '$1')
 
+/**
+ * Display only: glue a count to its value ("1 × 100 Ω", "220 Ω") with non-breaking
+ * spaces, so a line never ends on "1 ×". The words themselves are unchanged.
+ */
+export const keepTogether = (text: string) =>
+  text
+    .replace(/(\d) × (\d)/g, '$1 × $2')
+    .replace(/(\d) (Ω|kΩ|V|mA)/g, '$1 $2')
+    .replace(/(\d)-([a-z])/g, '$1‑$2') // "5-hole" never splits at its hyphen
+
 /** True when a level-up's text names code to type (it uses **bold**). */
 export const changesCode = (how: string) => /\*\*.+?\*\*/.test(how)
 
@@ -70,4 +80,25 @@ export function matchPartImages(part: string, inventory: InventoryPage[]): Inven
     if (hit && !found.includes(item)) found.push(item)
   }
   return found.slice(0, 3)
+}
+
+/** Parts every project has: not a good picture for a project card. */
+const GENERIC_PICTURES = ['images/esp32.png', 'images/usb.png', 'images/breadboard.png', 'images/jumpers.png', 'images/dupont.png', 'images/res.png']
+
+/** The picture on a project card: its `image` if set, else the first special part it uses (a lookup, no AI). */
+export function projectImage(project: { image?: string; parts: string[] }, inventory: InventoryPage[]): string {
+  if (project.image) return project.image
+  for (const part of project.parts) {
+    const hit = matchPartImages(part, inventory).find((it) => !GENERIC_PICTURES.includes(it.image))
+    if (hit) return hit.image
+  }
+  return 'images/esp32.png'
+}
+
+/** Short wire name for the list under Build: "D13 Red", "Blue GND rail". */
+export function wireLabel(w: Wire): string {
+  const from = w.from.replace(/\s*\(.*\)$/, '')
+  if (String(w.net) === 'gnd') return w.from
+  const first = w.to[0]
+  return first ? `${from} ${first.part}` : from
 }

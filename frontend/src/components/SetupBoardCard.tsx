@@ -15,12 +15,19 @@ type View =
   | { s: 'ready' }
   | { s: 'failed'; message: string }
 
-/** One-time MicroPython install (Start Here step 3, also reached by the "Board setup" link). */
-export function SetupBoardCard() {
+/**
+ * One-time MicroPython install (Start Here step 3, also reached by the "Board setup" link).
+ * primary: Set Up My Board is the screen's one orange button until the board is ready.
+ */
+export function SetupBoardCard({ onReady }: { onReady?: (ready: boolean) => void }) {
   const profile = useProfile()
   const board = useBoard()
   const supported = serialSupported()
-  const [view, setView] = useState<View>({ s: 'idle' })
+  const [view, setViewState] = useState<View>({ s: 'idle' })
+  const setView = (v: View) => {
+    setViewState(v)
+    onReady?.(v.s === 'ready')
+  }
   const working = view.s === 'working'
 
   const run = async () => {
@@ -38,22 +45,21 @@ export function SetupBoardCard() {
   const pct = view.s === 'working' ? Math.round(view.overall * 100) : view.s === 'ready' ? 100 : 0
 
   return (
-    <div className="flex flex-col items-start gap-4" data-testid="setup-board">
+    <div className="flex flex-col items-start gap-5" data-testid="setup-board">
       <Button
-        variant="violet"
-        size="xl"
+        variant={view.s === 'ready' ? 'plain' : 'go'}
         disabled={!supported || working || board.phase === 'connecting' || board.upload === 'uploading' || board.stopping}
         onClick={() => void run()}
         data-testid="setup-board-button"
       >
-        <LightningIcon weight="fill" className="size-7" />
+        <LightningIcon weight="fill" />
         Set Up My Board
       </Button>
       <NoSerialNotice />
       {supported && (
-        <div className="flex w-full max-w-xl flex-col gap-2">
+        <div className="flex w-full flex-col gap-2">
           <div
-            className="h-4 w-full overflow-hidden rounded-full bg-slate-200"
+            className={`progressbar ${view.s === 'ready' ? 'ready' : ''}`}
             role="progressbar"
             aria-label="Set Up My Board progress"
             aria-valuemin={0}
@@ -61,10 +67,10 @@ export function SetupBoardCard() {
             aria-valuenow={pct}
             data-testid="setup-progress"
           >
-            <div className={`h-full rounded-full transition-[width] duration-200 ${view.s === 'ready' ? 'bg-emerald-600' : 'bg-violet-600'}`} style={{ width: `${pct}%` }} />
+            <div style={{ width: `${pct}%` }} />
           </div>
-          <div className="min-h-9" data-testid="setup-status">
-            {view.s === 'working' && <p className="text-lg font-semibold text-slate-600 tabular-nums">{pct}%</p>}
+          <div className="min-h-10" data-testid="setup-status">
+            {view.s === 'working' && <p className="font-semibold text-slate-600 tabular-nums">{pct}%</p>}
             {view.s === 'ready' && (
               <p className="flex items-center gap-2 text-xl font-bold text-emerald-700">
                 <CheckCircleIcon weight="fill" className="size-7" />
@@ -72,7 +78,7 @@ export function SetupBoardCard() {
               </p>
             )}
             {view.s === 'failed' && (
-              <p className="flex items-start gap-2 text-lg font-semibold text-red-700" role="alert" data-testid="setup-error">
+              <p className="flex items-start gap-2 font-semibold text-red-700" role="alert" data-testid="setup-error">
                 <WarningCircleIcon weight="fill" className="mt-0.5 size-6 shrink-0" />
                 {view.message}
               </p>
@@ -81,9 +87,9 @@ export function SetupBoardCard() {
         </div>
       )}
       {supported && (
-        <p className="text-lg text-slate-500" data-testid="driver-help">
+        <p className="text-slate-500" data-testid="driver-help">
           Board not in the list? A grown-up may need the free{' '}
-          <a href={CP210X_DRIVER_URL} target="_blank" rel="noreferrer" className="font-semibold whitespace-nowrap text-slate-700 underline underline-offset-4">
+          <a href={CP210X_DRIVER_URL} target="_blank" rel="noreferrer" className="text-link text-slate-700">
             CP210x driver from Silicon Labs
           </a>
           .

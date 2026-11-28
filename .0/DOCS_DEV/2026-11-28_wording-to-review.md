@@ -60,3 +60,21 @@ Claude; nothing here is final.
   and finished projects."
 - App description (shown if the site is installed as an app): "Build, wire and
   code ESP32 projects, one step at a time."
+
+## Added With The Redesign (Design D)
+
+- Home bar: "Next Up", "Do Start Here once, with a grown-up.", "Project N: Title",
+  "All Done", "All N projects done!", "Bonus Ideas"
+- Start Here: "You Should See", "Your Board's Pins"
+- Gather: "Gather Your Parts", "Build Tips", "X of N parts found", "Next: Build"
+- Build: "Next: Code"
+- Code bar: "Your Board", "Click Upload to send your code to your board.",
+  "Sending your code to your board.", "Your code is running on your board.",
+  "Stopped", "Click Upload to run your code again.", "Error on Line N",
+  "Next: Test", "What your board prints shows up here."
+- Test: "Your Turn", "Did it work?", "Keep Going", "Try the tip, then test
+  again.", "Try This", "Project N Done", "Make it even better with a Level Up!",
+  "N of M projects done. Keep going, Inventor."
+- Not ready page: "This project doesn't have a version for the BOARD yet."
+- After reset: "Progress cleared."
+- Welcome dialog: wording is in `content/site.json` under `welcomeDialog`.
